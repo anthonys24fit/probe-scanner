@@ -141,6 +141,7 @@ body.ov{overflow:hidden}
 .rgroup{margin-top:10px}
 .rcard{border:1px solid #dfe3e8;border-left:6px solid #2e9e4f;border-radius:10px;padding:8px 10px;margin:8px 0;break-inside:avoid}
 .rcard.yellow{border-left-color:#e0a800}.rcard.red{border-left-color:#d32f2f}.rcard.lo.yellow .arr.low{background:#4f8fe0}.rcard.lo.yellow .rar.low{color:#2f6fd0}.rcard.lo.yellow{border-left-color:#7fb3ee}.rcard.lo.red{border-left-color:#1a3fd6}
+.nw{white-space:nowrap}
 .rctop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
 .rar{display:inline-flex;align-items:center;gap:4px;font-size:14px}
 .rar.low{color:#1a3fd6}.rar.high{color:#d32f2f}.rar.ok{color:#2e9e4f}
@@ -924,9 +925,9 @@ function drawCore(){
   const d=PT[ref],i=80,gl=d.bub[i]-d.dew[i]; $('glide').innerHTML=Math.abs(gl)<1.5?'Almost no glide (dew and bubble are nearly the same).':'Blend with glide: at 40&deg;F the dew point is '+r1(d.dew[i]-A)+' psig and the bubble point is '+r1(d.bub[i]-A)+' psig. The page uses the <b>dew</b> point for superheat and the <b>bubble</b> point for subcooling.';
   const ts=num($('ts').value),tl=num($('tl').value),rsh=autoT('sh').rg,rsc=autoT('sc').rg;
   let sh=lowSat!==null&&ts!==null?ts-lowSat:null,sc=highSat!==null&&tl!==null?highSat-tl:null;
-  const impossible=[];if(sh!==null&&(sh<-5||sh>70)){impossible.push('Superheat works out to '+r1(sh)+'°F');sh=null}if(sc!==null&&(sc<-5||sc>60)){impossible.push('Subcooling works out to '+r1(sc)+'°F');sc=null}
+  const impossible=[];const shOdd=sh!==null&&(sh<-5||sh>70),scOdd=sc!==null&&(sc<-5||sc>60);if(sh!==null&&(sh<-5||sh>70)){impossible.push('Superheat works out to '+r1(sh)+'°F');sh=null}if(sc!==null&&(sc<-5||sc>60)){impossible.push('Subcooling works out to '+r1(sc)+'°F');sc=null}
   const hb=ph!==null&&ph+A>0?satT(ref,'bub',ph+A):null,hd=ph!==null&&ph+A>0?satT(ref,'dew',ph+A):null,oatv=num($('oat').value);
-  window.__calc=Object.assign(window.__calc||{},{impossible:impossible.length>0,lowSat:lowSat,highSat:highSat,sh:sh,sc:sc,ctoa:(hb!==null&&hd!==null&&oatv!==null)?(hb+hd)/2-oatv:null});
+  window.__calc=Object.assign(window.__calc||{},{impossible:impossible.length>0,shOdd:shOdd,scOdd:scOdd,lowSat:lowSat,highSat:highSat,sh:sh,sc:sc,ctoa:(hb!==null&&hd!==null&&oatv!==null)?(hb+hd)/2-oatv:null});
   half($('dSuc'),ts,-20,100,[]);half($('dLiq'),tl,40,180,[]);
   half($('dSh'),sh,-10,50,zonesFor(rsh,3,-10,50));half($('dSc'),sc,-5,35,zonesFor(rsc,2,-5,35));
   word($('wSh'),sh,rsh,3);word($('wSc'),sc,rsc,2);
@@ -1729,7 +1730,7 @@ const DPICS={evap:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAw
 const SUPPORT={sh:2,sc:2,split:2,cpt:2,tesp:1,ctoa:2,cA:2,hA:2,cV:2,hV:2,cr:2,evap:1};
 function vitalCard(parent,r,rtxt,say){
   const card=rEl(parent,'div','rcard '+r.e.level+(r.e.pos==='low'?' lo':'')),top=rEl(card,'div','rctop');
-  top.appendChild(E('b','',r.label+': '+fmt(r.val,r.dg)+' '+r.unit));
+  {const b=rEl(top,'b','',r.label+': ');b.appendChild(E('span','nw',fmt(r.val,r.dg)+' '+r.unit))}
   const ar=rEl(top,'span','rar '+(r.e.pos==='in'?'ok':r.e.pos));ar.appendChild(E('span','arr '+(r.e.pos==='in'?'ok':r.e.pos),r.e.pos==='in'?'✓':r.e.pos==='low'?'▼':'▲'));ar.appendChild(E('b','',r.e.pos==='in'?' Just right':r.e.pos==='low'?' Too low':' Too high'));
   card.appendChild(barEl(r));
   const lab=rEl(card,'div','rlabs');['Low','Normal','High'].forEach(x=>lab.appendChild(E('span','',x)));
@@ -1796,8 +1797,8 @@ function diagramEl(f,c,m,D){
   g+=box(296,84,100,54,'#d32f2f',[['HIGH SAT','','11.5'],['sat. '+fx(c.highSat,1)+'°F','hsat_c',13],['from pressure','',11.5]],{center:true,op:0.95});
   g+=box(96,118,150,68,'#b2531c',[['CONDENSER AIR','',11.5],['Outdoor air '+fx(oat,1)+'°F','oat',11.5],['Approach '+fx(m.appr,1)+'°F','appr',11.5],['CTOA '+fx(c.ctoa,1)+'°F','ctoa',11.5]]);
   // clamps on the two pipes near the condenser service valves
-  g+=clamp(280,262)+box(294,238,136,48,'#1e5fd6',[['SUCTION (big pipe)','',11.5],[fx(okT(ts),1)+'°F','ts'],['Superheat '+fx(c.sh,1)+'°F','sh']]);
-  g+=clamp(446,310)+box(294,294,136,48,'#9a7a00',[['LIQUID (small pipe)','',11.5],[fx(okT(tl),1)+'°F','tl'],['Subcooling '+fx(c.sc,1)+'°F','sc']],{right:true});
+  g+=clamp(280,262)+box(294,238,136,48,'#1e5fd6',[['SUCTION (big pipe)','',11.5],[fx(okT(ts),1)+'°F','ts'],[c.shOdd?'Superheat: recheck':'Superheat '+fx(c.sh,1)+'°F','sh']]);
+  g+=clamp(446,310)+box(294,294,136,48,'#9a7a00',[['LIQUID (small pipe)','',11.5],[fx(okT(tl),1)+'°F','tl'],[c.scOdd?'Subcooling: recheck':'Subcooling '+fx(c.sc,1)+'°F','sc']],{right:true});
   // manifold gauge set at the outdoor unit: blue LOW, red HIGH, hoses to the service valves
   g+='<rect x="8" y="246" width="206" height="118" rx="10" fill="#fff" fill-opacity="0.8" stroke="#9aa4af"/>'+txt(14,262,'MANIFOLD GAUGES',{fs:11.5,fw:800,c:'#4d5663'});
   g+='<path d="M62 268 V 240 H 272 V 236" fill="none" stroke="#1e5fd6" stroke-width="2.5" stroke-dasharray="6 4"/>';
@@ -1806,19 +1807,19 @@ function diagramEl(f,c,m,D){
   g+=gauge(160,296,'#d32f2f','HIGH',(okP(ph)?fx(ph,0):'—')+' psig','sat '+fx(c.highSat,1)+'°F','ph','hsat');
   // indoor: LOW saturation temperature dead centre of the A-coil
   g+=box(187,492,96,54,'#1e5fd6',[['LOW SAT','','11.5'],['sat. '+fx(c.lowSat,1)+'°F','lsat_c',13],['from pressure','',11.5]],{center:true,op:0.95});
-  g+=box(8,408,126,62,'#4d5663',[['BLOWER'],[(cfm!=null&&cfm>0?Math.round(cfm)+' CFM':'—'),'cfm'],[(c.cpt!=null?Math.round(c.cpt)+' CFM per ton':'—'),'cpt',11.5]]);
-  g+='<rect x="334" y="408" width="106" height="24" rx="6" fill="#fff" stroke="#ef7d00" stroke-width="2"/>'+txt(387,425,'Heat strips',{fs:11.5,a:'middle',c:'#b2531c'});
+  g+=box(8,408,126,62,'#4d5663',[['BLOWER'],...(cfm!=null&&cfm>0?[[Math.round(cfm)+' CFM','cfm']]:[]),...(c.cpt!=null?[[Math.round(c.cpt)+' CFM per ton','cpt',11.5]]:[])]);
+  g+='<rect x="334" y="402" width="106" height="34" rx="6" fill="#fff" stroke="#ef7d00" stroke-width="2"/>'+txt(387,416,'Heat strips',{fs:11.5,a:'middle',c:'#b2531c'})+txt(387,430,'(if fitted)',{fs:11.5,a:'middle',c:'#b2531c'});
   g+=box(8,478,126,46,'#1e5fd6',[['COIL DTD'],[fx(m.dtd,1)+'°F','dtd']]);
   // supply grille (cold air out) and return grille (warm air in)
   g+=grille(346,458,'#1e5fd6')+ah(362,498,'d','#1e5fd6')+ah(388,498,'d','#1e5fd6')+ah(414,498,'d','#1e5fd6')+'<path d="M362 490 v4 M388 490 v4 M414 490 v4" stroke="#1e5fd6" stroke-width="2.5"/>';
-  g+=box(330,508,112,100,'#1e5fd6',[['SUPPLY GRILLE','',11.5],[fx(sdb!==null&&sdb>=-4&&sdb<=140?sdb:null,1)+'°F DB','sdb'],[S?'RH '+fmt(S.rh,0)+'%':'RH —','srh',11.5],[S?'WB '+fmt(S.wb,1)+'°F':'WB —','swb',11.5],['Split '+fx(c.split,1)+'°F','split',11.5],[(c.tot!=null?Math.round(c.tot).toLocaleString('en-US')+' BTU/h':'—'),'cap',11.5]]);
+  g+=box(330,508,112,100,'#1e5fd6',[['SUPPLY GRILLE','',11.5],[fx(sdb!==null&&sdb>=-4&&sdb<=140?sdb:null,1)+'°F DB','sdb'],...(S?[['RH '+fmt(S.rh,0)+'%','srh',11.5],['WB '+fmt(S.wb,1)+'°F','swb',11.5]]:[]),['Split '+fx(c.split,1)+'°F','split',11.5],...(c.tot!=null?[[Math.round(c.tot).toLocaleString('en-US')+' BTU/h','cap',11.5]]:[])]);
   const mt=($('meter').value||'');g+='<rect x="346" y="640" width="82" height="28" rx="6" fill="#fff" stroke="#14181d" stroke-width="2"/>'+txt(387,659,mt?(METERS[mt]||mt).split(' ')[0]:'Metering?',{fs:12,a:'middle',k:'meter'});
   g+=box(146,610,184,28,'#4d5663',[['FILTER  ·  '+(m.fpm!=null?Math.round(m.fpm)+' ft/min':'—'),'fpm']],{center:true});
   g+=grille(14,690,'#ef7d00')+ah(26,728,'u','#ef7d00')+ah(56,728,'u','#ef7d00')+ah(86,728,'u','#ef7d00')+'<path d="M26 733 v14 M56 733 v14 M86 733 v14" stroke="#ef7d00" stroke-width="2.5"/>';
   g+='<path d="M100 705 H 128 V 630 H 142" fill="none" stroke="#ef7d00" stroke-width="3"/>'+ah(142,630,'r','#ef7d00');
   g+=box(8,756,150,74,'#b2531c',[['RETURN GRILLE'],[fx(rdb!==null&&rdb>=-4&&rdb<=140?rdb:null,1)+'°F DB','rdb'],[R?'RH '+fmt(R.rh,0)+'%':'RH —','rrh',11.5],[R?'WB '+fmt(R.wb,1)+'°F':'WB —','rwb',11.5]]);
   g+=air(310,598,'u','#ef7d00')+air(310,552,'u','#ef7d00')+air(310,488,'u','#4f8fe0')+air(310,440,'u','#4f8fe0')+'<path d="M312 420 H 330" stroke="#4f8fe0" stroke-width="3"/>'+ah(331,420,'r','#4f8fe0')+air(387,446,'d','#4f8fe0');
-  g+=txt(213,792,'Water removed',{fs:11.5,a:'middle',c:'#0b5cad'})+txt(213,808,m.water?fmt(m.water.galh,2)+' gal/h':'—',{fs:11.5,a:'middle',k:'water',c:'#0b5cad'});
+  if(m.water)g+=txt(213,792,'Water removed',{fs:11.5,a:'middle',c:'#0b5cad'})+txt(213,808,fmt(m.water.galh,2)+' gal/h',{fs:11.5,a:'middle',k:'water',c:'#0b5cad'});
   // total external static: the owner's test-port picture for this equipment type
   if(PICS[TP])g+='<image href="'+PICS[TP]+'" x="272" y="680" width="176" height="176" preserveAspectRatio="xMidYMid meet" data-el="tesp"/>';
   g+=box(160,684,106,72,'#4d5663',[['TESP (static)','',11.5],[fx(tespV!==null?tespV:(c.tesp!=null?c.tesp:null),2)+' in. WC','tesp',12],[resp!==null?'return '+fx(Math.abs(resp),2):'return —','tespr',11.5],[sesp!==null?'supply '+fx(Math.abs(sesp),2):'supply —','tesps',11.5]]);
@@ -1904,9 +1905,9 @@ function recommend(f,c,m){
   if(pat==='high|low'){
     if(airIssue){note('Pattern says low charge, but airflow is not right yet: fix the airflow, then re-check the refrigerant.');add('soon','recheck','Refrigerant re-check after the airflow repair','Checking the charge after the airflow is fixed avoids adding refrigerant that is not needed.','high superheat with low subcooling')}
     else if(ck('wpLeak'))note('Leak was repaired but the pattern still says low: confirm the charge was weighed in and re-check after 15 minutes.');
-    else{add(patRed?'now':'soon','leak','Refrigerant leak search (find and repair), then correct the charge','Low refrigerant usually means a leak. A leak search finds out, so you do not keep paying for refrigerant.','high superheat with low subcooling');
+    else{add(patRed?'now':'soon','leak','Refrigerant leak search (find and repair), then correct the charge','Low refrigerant usually means a leak. A leak search finds out, and fixing the leak keeps your system cooling properly.','high superheat with low subcooling');
       if(ck('wpRef'))note('Refrigerant was added today; a leak search prevents a repeat.')}}
-  if(ck('wpRef')&&!ck('wpLeak')&&!R.items.some(x=>x.key==='leak')){add('soon','leak','Refrigerant leak search','Refrigerant was added today. Low refrigerant usually means a leak, so a leak search is worth doing and can save paying for refrigerant again.','refrigerant was added today');note('Refrigerant was added today without a leak repair: offer the leak search even if the readings now look fine.')}
+  if(ck('wpRef')&&!ck('wpLeak')&&!R.items.some(x=>x.key==='leak')){add('soon','leak','Refrigerant leak search','Refrigerant was added today. Low refrigerant usually means a leak, so finding and fixing the leak keeps your system cooling properly.','refrigerant was added today');note('Refrigerant was added today without a leak repair: offer the leak search even if the readings now look fine.')}
   if(pat==='high|high')note('Superheat and subcooling are both high: check the temperature drop across the filter-drier and the metering device; confirm a restriction before quoting.');
   if(pat==='low|high')note(ck('wpRef')?'Refrigerant was added today and the pattern now says overcharged: recover to the target.':'Pattern says overcharged: check for a wet condenser, a recent top-off and non-condensables; recover to the maker’s charge.');
   if(pat==='low|low')note('Superheat and subcooling are both low: possible overfeeding metering device or weak compressor; more tests needed.');
@@ -2217,7 +2218,7 @@ function buildTech(){
   if(D.length){const dg=rEl(p1,'div','rgroup');dg.appendChild(E('h2','rh2','Diagnostics'));dg.appendChild(E('p','rsmall','Possible causes the readings point to. They are clues, not proof: your technician confirms them.'));
     const CLd=(()=>{try{return checklists(f,c,m)}catch(e){return{list:[]}}})();
     D.forEach(d=>{const w=rEl(dg,'div','rdrow '+d.lvl);w.appendChild(E('span','rdot'));const t=rEl(w,'div','ft');t.appendChild(E('b','',d.txt));if(d.n)t.appendChild(E('span','rsmall',' (based on '+d.n+' reading'+(d.n>1?'s':'')+')'));
-      const hd=d.ck&&CLd.list&&CLd.list.find(x=>x.key===d.ck);if(d.lvl==='yellow'&&hd&&!['sh','sc','appr','split','tesp','fpm'].includes(d.k))t.appendChild(E('div','rsmall rcheck','Check: '+hd.head))})}
+      const hd=d.ck&&CLd.list&&CLd.list.find(x=>x.key===d.ck);if(d.lvl==='yellow'&&hd&&!['sh','sc','appr','split','tesp','fpm'].includes(d.k))t.appendChild(E('div','rsmall rcheck','Look into: '+hd.head.replace(/^[A-Z](?=[a-z ])/,x=>x.toLowerCase())))})}
   {const nCards=p1.querySelectorAll('.rcard').length;if(D.length+nCards>=9)p1.classList.add('dense');if(D.length+nCards>=12)p1.classList.add('dense2')}
   const RC=recommend(f,c,m),recsOnP1=!!RC.gate||(RC.items.length+RC.info.length<=3&&D.length+RC.items.length+RC.info.length<=5);
   let recsP1=false;if(typedAny&&recsOnP1){const rl=recsEl(RC);p1.appendChild(rl);if(sheetFit(p1))recsP1=true;else rl.remove()}
@@ -2263,7 +2264,7 @@ function buildTech(){
   }
   // ===== page 3: system diagram
   if(typedAny){const p3=rEl(R,'section','rpage');p3.dataset.pg='diagram';rHeader(p3,'System Diagram');
-    p3.appendChild(E('p','rsmall','Your system’s refrigerant loop with each reading where it was taken. Red = hot discharge line, thin yellow = liquid line (the smaller pipe), thick insulated blue = suction line (the larger pipe). Wide arrows show the air path: return grille, filter, coil, blower, heat strips, supply grille. The gauge set shows the pressures; the saturation temperatures in the middle of each coil are worked out from them. A dash means not measured.'));
+    p3.appendChild(E('p','rsmall','Your system’s refrigerant loop with each reading where it was taken. Red = hot discharge line, thin yellow = liquid line (the smaller pipe), thick insulated blue = suction line (the larger pipe). Wide arrows show the air path: return grille, filter, coil, blower, heat strips (if fitted), supply grille. The gauge set shows the pressures; the saturation temperatures in the middle of each coil are worked out from them. A dash means not measured.'));
     p3.appendChild(diagramEl(f,c,m,D))}
   // ===== page 4: equipment and work performed
   const p4=rEl(R,'section','rpage');p4.dataset.pg='work';rHeader(p4,'Equipment and Work Performed');
