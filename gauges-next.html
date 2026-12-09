@@ -322,15 +322,26 @@ body.siopen{overflow:hidden}
 .pdfhost .rcard{padding:5px 8px;margin:5px 0}.pdfhost .rbar{margin:10px 0 2px}.pdfhost .rgroup{margin-top:6px}.pdfhost .rh2{margin:10px 0 3px}.pdfhost .rsmall{font-size:11px}.pdfhost .rh1{font-size:19px;margin:2px 0 6px}
 @media print{#signin,#pdfHost,#saveBox{display:none!important}}
 
-#meterHelpG,.mhelp{border-left:6px solid #f2b705}
+.mhelp{border-left:6px solid #f2b705;padding-left:10px;margin-top:10px}
 .mhelp input,.mhelp select{font-size:18px;min-height:48px}
 .mhelp .mhw{font-weight:800;font-size:18px;margin:6px 0}
 
 /* report round D */
+.ckh{display:block;margin-top:10px}.ckrules{font-size:13px;color:#4d5663;margin:4px 0 6px}
+.ckp{border:1px solid var(--line);border-radius:10px;background:#fff;margin:6px 0;padding:0 10px}
+.ckp summary{font-weight:800;font-size:15px;padding:10px 0;min-height:44px}
+.ckol{margin:0 0 6px;padding-left:20px}.ckol li{margin:6px 0;font-size:14px}.ckw{display:block}.ckc{display:block;font-size:12.5px;color:#4d5663}
+.cksrc{font-size:11px;font-weight:700;margin-left:2px}.ckair{font-size:13px;font-weight:700;color:#8c1515;margin:0 0 4px}
+.ckmore{font:inherit;font-size:14px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;margin:0 0 8px}
+.ckvar{font-size:13px;background:#f6f8fb;border-radius:8px;padding:6px 8px;margin:0 0 10px;overflow-wrap:anywhere}
+.pdfhost .rpage[data-pg=work] .rsmall{font-size:10.5px}
+@media print{.rpage[data-pg=work] .rsmall{font-size:10px}.rrec{padding:4px 8px;margin:3px 0}}
+.rrech{font-weight:800;font-size:14px;margin:10px 0 2px;color:#071133}.rrech.rg-now{color:#b71c1c}.rrech.rg-opt{color:#4d5663}
+.rrec{border-left:5px solid #e0a800;background:#fbfcfe;border-radius:8px;padding:6px 10px;margin:4px 0;font-size:14px;break-inside:avoid;page-break-inside:avoid}.rrec.rg-now{border-left-color:#d32f2f}.rrec.rg-opt{border-left-color:#9aa4af}
+#techNotes{border-left:6px solid #4d5663;background:#f4f6fa}
 .rgloss .rgl{columns:1}@media(min-width:640px){.rgloss .rgl{columns:2;column-gap:18px}}.pdfhost .rgloss .rgl{columns:2;column-gap:18px}
-@media print{.rgloss .rgl{columns:2;column-gap:18px}.rpage{zoom:0.88}.rpage[data-pg=work] .rh2{margin:6px 0 2px}.rnotes{padding:6px 8px}.rfoot{margin-top:8px;padding-top:6px}.rwpi{padding:1px 0}.rwph{margin:4px 0 0}}
+@media print{.rgloss .rgl{columns:2;column-gap:18px}.rpage{zoom:0.88}.rpage[data-pg=vitals]{zoom:0.82}.rpage.dense{zoom:0.76}.rpage[data-pg=details]{zoom:0.76}.rpage.tall[data-pg=details]{zoom:0.86}.rpage[data-pg=details] .rgauges{width:72%}.rpage.dense2{zoom:0.7}.rdrow{padding:3px 0;font-size:13px}.rpage[data-pg=work] .rh2{margin:6px 0 2px}.rnotes{padding:6px 8px}.rfoot{margin-top:8px;padding-top:6px}.rwpi{padding:1px 0}.rwph{margin:4px 0 0}}
 .rgl p{break-inside:avoid}
-@media print{.rgloss{break-inside:avoid;page-break-inside:avoid}}
 .rvc{display:grid;grid-template-columns:1fr;gap:0 10px}.rvc .rcard{min-width:0}
 @media(min-width:640px){.rvc{grid-template-columns:1fr 1fr}}
 .pdfhost .rvc{grid-template-columns:1fr 1fr}
@@ -515,6 +526,10 @@ input,select,textarea{scroll-margin-top:64px}
 <div class="pin"><div><input id="tpt1" inputmode="decimal" autocomplete="off" placeholder="from" aria-label="CFM per ton target from"></div><div><input id="tpt2" inputmode="decimal" autocomplete="off" placeholder="to" aria-label="CFM per ton target to"></div></div>
 <label for="tespmax">Max allowed static (in. WC)</label><input id="tespmax" inputmode="decimal" autocomplete="off" placeholder="nameplate maximum (otherwise 0.7)">
 </div></details>
+<details class="fold" id="fPF"><summary>Power factor (assumed 0.95 unless you change it)</summary><div class="card">
+<p class="mut">The page works out watts from volts x amps x power factor. It assumes 0.95 (the measureQuick-style default) and says so on the report. If your meter showed watts, type them on the Readings tab instead: the page then works out the real power factor. Only type a power factor here if your meter measured it.</p>
+<div class="pin"><div><label for="cpf">Condenser power factor (measured)</label><input id="cpf" inputmode="decimal" autocomplete="off" placeholder="0.95 assumed"></div><div><label for="hpf">Air handler power factor (measured)</label><input id="hpf" inputmode="decimal" autocomplete="off" placeholder="0.95 assumed"></div></div>
+</div></details>
 <details class="fold" id="fFlags"><summary>Flag limits and checks</summary><div class="card">
 <p class="mut">A <b>black flag</b> means a reading that could lead to system or compressor failure if it is left unresolved (that is how measureQuick describes it). The page uses automatic limits: a discharge line hotter than 225&deg;F, or a compression ratio of 11 to 1 or higher. Type your own below only to replace them. There is no automatic suction-line limit because no published number was found.</p>
 <label for="blkDL">Black if the discharge line is hotter than (&deg;F)</label><input id="blkDL" inputmode="decimal" autocomplete="off" placeholder="225 (automatic)">
@@ -541,6 +556,12 @@ input,select,textarea{scroll-margin-top:64px}
 <label for="coWeb">Website</label><input id="coWeb" autocomplete="off" value="dadesupercool.com">
 </div></details>
 
+<div class="card" id="qcCard"><b>Quick checks</b> <span class="mut">(optional: blank = not checked)</span>
+<div class="pin"><div><label for="qcCap">Capacitor tested</label><select id="qcCap"><option value="">Not tested</option><option value="ok">Within its rating</option><option value="out">Outside its rating</option></select></div><div><label for="qcFloat">Float switch</label><select id="qcFloat"><option value="">Not checked</option><option value="ok">Present and works</option><option value="none">Missing</option><option value="bad">Not working</option></select></div></div>
+<div class="pin"><div><label for="qcInsul">Line insulation</label><select id="qcInsul"><option value="">Not checked</option><option value="ok">Good</option><option value="bad">Missing or damaged</option></select></div><div></div></div>
+<label class="chk"><input type="checkbox" id="qcOdor"><span>Coil odor or biological growth seen</span></label>
+<label class="chk"><input type="checkbox" id="qcPlan"><span>Customer is already on a maintenance plan</span></label>
+</div>
 <div class="card" id="wpCard"><b>Work performed</b> <span class="mut">(only ticked items print on the report)</span>
 <p class="wph">Indoor unit</p>
 <label class="chk"><input type="checkbox" id="wpEvap" data-wp="Indoor unit"><span>Cleaned the indoor coil</span></label>
@@ -618,20 +639,14 @@ input,select,textarea{scroll-margin-top:64px}
 <div class="tiles">
 <div class="tile" data-for="cv"><span class="tn">CONDENSER VOLTS</span><input id="cv" inputmode="decimal" autocomplete="off" aria-label="Condenser volts"><span class="tu">V</span></div>
 <div class="tile" data-for="ca"><span class="tn">CONDENSER AMPS</span><input id="ca" inputmode="decimal" autocomplete="off" aria-label="Condenser amps"><span class="tu">A</span></div>
-<div class="tile" data-for="cw"><span class="tn">CONDENSER WATTS (if your meter shows watts)</span><input id="cw" inputmode="decimal" autocomplete="off" aria-label="Condenser watts"><span class="tu">W</span></div>
-<div class="tile" data-for="cpf"><span class="tn">CONDENSER PF (if your meter shows it)</span><input id="cpf" inputmode="decimal" autocomplete="off" placeholder="0.3 to 1" aria-label="Condenser power factor"><span class="tu">power factor</span></div>
+<div class="tile" data-for="cw"><span class="tn">CONDENSER WATTS (optional)</span><input id="cw" inputmode="decimal" autocomplete="off" aria-label="Condenser watts"><span class="tu">W</span></div>
 <div class="tile" data-for="hv"><span class="tn">AIR HANDLER VOLTS</span><input id="hv" inputmode="decimal" autocomplete="off" aria-label="Air handler volts"><span class="tu">V</span></div>
 <div class="tile" data-for="ha"><span class="tn">AIR HANDLER AMPS</span><input id="ha" inputmode="decimal" autocomplete="off" aria-label="Air handler amps"><span class="tu">A</span></div>
-<div class="tile" data-for="hw"><span class="tn">AIR HANDLER WATTS (if your meter shows watts)</span><input id="hw" inputmode="decimal" autocomplete="off" aria-label="Air handler watts"><span class="tu">W</span></div>
-<div class="tile" data-for="hpf"><span class="tn">AIR HANDLER PF (if your meter shows it)</span><input id="hpf" inputmode="decimal" autocomplete="off" placeholder="0.3 to 1" aria-label="Air handler power factor"><span class="tu">power factor</span></div>
-<div class="tile" data-for="twt"><span class="tn">TOTAL SYSTEM WATTS (best: from a watt meter)</span><input id="twt" inputmode="decimal" autocomplete="off" aria-label="Total system watts"><span class="tu">W</span></div>
+<div class="tile" data-for="hw"><span class="tn">AIR HANDLER WATTS (optional)</span><input id="hw" inputmode="decimal" autocomplete="off" aria-label="Air handler watts"><span class="tu">W</span></div>
+<div class="tile" data-for="twt"><span class="tn">TOTAL SYSTEM WATTS (optional)</span><input id="twt" inputmode="decimal" autocomplete="off" aria-label="Total system watts"><span class="tu">W</span></div>
 </div>
 <input type="hidden" id="twsrc" value="">
-<div class="card" id="blowCard"><label for="hblow">Air handler blower type</label><select id="hblow" aria-label="Air handler blower type"><option value="">Not sure</option><option value="psc">PSC (standard motor)</option><option value="ecm">ECM / variable speed</option></select>
-<div id="hestWrap" hidden><label class="chk"><input type="checkbox" id="hest"><span>I have no watts or power factor for the air handler: use a typical power factor of about 0.55 as an ESTIMATE. That is a full-speed figure (HVACR School and a national-lab report); at lower blower speeds it differs. ECM and inverter motors need a true-RMS meter.</span></label></div>
-<p class="mut">Only an ECM blower gets a typical-value estimate. For every other motor the page makes no guess: type watts or power factor, or it shows a floor.</p></div>
 <p class="mut" id="pwrNoteG" role="status"></p>
-<div class="card" id="meterHelpG"></div>
 <h2 class="gh">Worked out for you</h2>
 <div class="tiles" id="gridCalc"></div>
 <p class="mut" id="gridMsgs"></p>
@@ -693,14 +708,15 @@ input,select,textarea{scroll-margin-top:64px}
 </section>
 
 </div>
+<div class="card" id="techNotes" hidden></div>
 <button type="button" class="btn big" id="gaugesRpt">Customer report &rarr;</button>
 </div>
 
 <!-- ============ TOOLBOX ============ -->
 <div class="tab" id="tTools" hidden>
 <div class="card" id="elecTools"><b>Electrical tools</b>
-<p class="mut">Quick math for the electrical checks. Formulas follow the page research (06 and 07). Nothing here is saved on the report.</p>
-<div id="etBox"></div></div>
+<p class="mut">Quick math for the electrical checks. Formulas follow the page research (06 and 07). The measured voltage drop is used in the report recommendations; the other boxes here are for your own checks and are not printed.</p>
+<div id="etBox"></div><div id="meterHelpT"></div></div>
 <div id="btCards" hidden>
 <div class="card"><b>Find Bluetooth tools</b>
 <p class="mut">Turn the probe on, tap Scan, and pick it from the list. This only looks at the probe and connects. It sends nothing to the probe.</p>
@@ -1001,75 +1017,67 @@ function drawCore3(){
   window.__calc=Object.assign(window.__calc||{},{eer:null});
   const tot=window.__tot===undefined?null:window.__tot;
   const pos=x=>x!==null&&x>0?x:null;
-  const PM={meas:'measured watts',meter:'measured watts from the utility meter (whole-house estimate)',vapf:'volts x amps x power factor',est:'estimate with typical power factor 0.55',floor:'volts x amps only (floor)'};
-  const estOn=$('hblow').value==='ecm'&&$('hest').checked;
-  $('hestWrap').hidden=$('hblow').value!=='ecm';
+  // owner decision 2026-12-08: the tech types volts and amps only; watts = volts x amps x power factor, power factor assumed 0.95
+  // (measureQuick-style default) unless watts or a measured power factor are typed. Always labeled.
+  const PFA=0.95;
+  const PM={meas:'measured watts',meter:'measured watts from the utility meter (whole-house estimate)',vapf:'measured power factor',asm:'power factor assumed 0.95'};
   const M=[];
-  const unit=(v,a,pf,phv,wId,est,tag)=>{
+  const unit=(v,a,pf,phv,wId,tag)=>{
     const ph=phv==='3'?1.732:1;const V=pos(num(v)),Am=pos(num(a)),P=num(pf),PF=P!==null&&P>=0.3&&P<=1?P:null;
     const kva=V!==null&&Am!==null?V*Am*ph/1000:null;
     let Wt=pos(numW($(wId).value));
     if(Wt!==null&&kva!==null&&Wt>kva*1000*1.05){M.push(tag+' watts ('+Math.round(Wt)+') are higher than volts x amps ('+Math.round(kva*1000)+'), which cannot be right, so the typed watts are ignored. Check the clamp is on the same circuit.');Wt=null}
     if(Wt!==null&&kva!==null&&Wt<kva*1000*0.3){M.push(tag+' watts ('+Math.round(Wt)+') look too small for these volts and amps ('+Math.round(kva*1000)+' VA): check the units, did you type kW? The typed watts are ignored.');Wt=null}
     if(P!==null&&PF===null)M.push(tag+' power factor must be 0.3 to 1.0, so it is ignored.');
-    let w=null,m=null;
-    if(Wt!==null){w=Wt;m='meas'}else if(kva!==null&&PF!==null){w=kva*1000*PF;m='vapf'}else if(est&&kva!==null){w=kva*1000*0.55;m='est'}
-    return{V:V,A:Am,PF:PF,kva:kva,w:w,m:m,ub:(w!==null&&m!=='est')?w:(kva!==null?kva*1000:null)}};
-  const C=unit($('cv').value,$('ca').value,$('cpf').value,$('cph').value,'cw',false,'Condenser'),H=unit($('hv').value,$('ha').value,$('hpf').value,$('hph').value,'hw',estOn,'Air handler');
+    let w=null,m=null,pfv=null;
+    if(Wt!==null&&kva!==null){w=Wt;m='meas';pfv=Math.min(1,Wt/(kva*1000))}
+    else if(Wt!==null){w=Wt;m='meas'}
+    else if(kva!==null&&PF!==null){w=kva*1000*PF;m='vapf';pfv=PF}
+    else if(kva!==null){w=kva*1000*PFA;m='asm';pfv=PFA}
+    return{V:V,A:Am,PF:pfv,kva:kva,w:w,m:m}};
+  const C=unit($('cv').value,$('ca').value,$('cpf').value,$('cph').value,'cw','Condenser'),H=unit($('hv').value,$('ha').value,$('hpf').value,$('hph').value,'hw','Air handler');
   const rv=pos(num($('rv').value)),crla0=pos(num($('crla').value)),cfla=pos(num($('cfla').value)),crla=crla0!==null?crla0+(cfla||0):null,hfla=pos(num($('hfla').value)),reer=pos(num($('reer').value));
   [['rv','Rated volts'],['cv','Condenser volts'],['ca','Condenser amps'],['cw','Condenser watts'],['cpf','Condenser power factor'],['crla','Compressor rated amps'],['cfla','Condenser fan rated amps'],['hv','Air handler volts'],['ha','Air handler amps'],['hw','Air handler watts'],['twt','Total system watts'],['hpf','Air handler power factor'],['hfla','Air handler rated amps'],['reer','Rated EER']].forEach(([id,nm])=>{const r=$(id).value.trim(),nv=['cw','hw','twt'].includes(id)?numW(r):num(r);if(r!==''&&nv===null)M.push(nm+' is not a number.');else if(r!==''&&id!=='cpf'&&id!=='hpf'&&nv<=0)M.push(nm+' must be more than 0.')});
   if((C.V!==null||H.V!==null)&&rv===null)M.push('Type the rated volts to check the volts reading.');
   window.__calc=Object.assign(window.__calc||{},{cAp:C.A!==null&&crla?100*C.A/crla:null,hAp:H.A!==null&&hfla?100*H.A/hfla:null,cVp:C.V!==null&&rv?100*C.V/rv:null,hVp:H.V!==null&&rv?100*H.V/rv:null});
-  // power source, best first: total watts typed > watts per unit > volts x amps x power factor > (ECM estimate) > volts x amps only (a floor, never a bare EER)
+  // total: typed total watts first, otherwise the two units added
   let twIn=pos(numW($('twt').value));
   if(twIn!==null){
     const vaS=((C.kva||0)+(H.kva||0))*1000,both=C.kva!==null&&H.kva!==null;
     if(both&&twIn>vaS*1.05){M.push('Total watts ('+Math.round(twIn)+') are higher than volts x amps for both units ('+Math.round(vaS)+'), which cannot be right, so the typed total is ignored. If it came from the house meter, other loads were probably on.');twIn=null}
     else if(!both&&C.kva!==null&&twIn>C.kva*1000*1.5){M.push('Total watts ('+Math.round(twIn)+') do not match the condenser volts and amps ('+Math.round(C.kva*1000)+' VA), so the typed total is ignored. Check the number, or type the air handler volts and amps too.');twIn=null}
     else if(vaS>0&&twIn<vaS*0.3){M.push('That total watt number ('+Math.round(twIn)+') looks too small for these volts and amps ('+Math.round(vaS)+' VA): check the units, did you type kW? It is ignored.');twIn=null}}
-  let tw=null,pm=null,twUb=null,lab='';
-  if(twIn!==null){tw=twIn;pm=$('twsrc').value==='meter:'+$('twt').value.trim()?'meter':'meas'}
-  else if(C.w!==null&&H.w!==null){tw=C.w+H.w;const rk={meas:0,vapf:1,est:2};pm=rk[C.m]>=rk[H.m]?C.m:H.m}
-  else if(C.ub!==null&&H.ub!==null){twUb=C.ub+H.ub;pm='floor'}
-  else if(C.ub!==null||H.ub!==null)M.push('Type volts and amps (or watts) for BOTH units to get total power and efficiency.');
-  const realC=C.w!==null&&C.m!=='est',realH=H.w!==null&&H.m!=='est';
-  if(pm==='floor')lab=(realC||realH)?'condenser: '+(realC?PM[C.m]:'volts x amps (floor)')+'; air handler: '+(realH?PM[H.m]:'volts x amps (floor)'):PM.floor;
-  else if(pm)lab=PM[pm];
-  let eer=null,kwton=null,cop=null,eerF=null,kwC=null,copF=null,vsF=null,bad=false,eerLow=false;
+  let tw=null,pm=null,lab='';
+  if(twIn!==null){tw=twIn;pm=$('twsrc').value==='meter:'+$('twt').value.trim()?'meter':'meas';lab=PM[pm]}
+  else if(C.w!==null&&H.w!==null){tw=C.w+H.w;pm=C.m===H.m?C.m:'mix';lab=C.m===H.m?PM[C.m]:'condenser: '+PM[C.m]+'; air handler: '+PM[H.m]}
+  else if(C.w!==null||H.w!==null)M.push('Type volts and amps for BOTH units to get total power and efficiency.');
+  let eer=null,kwton=null,cop=null,bad=false;
   if(tot!==null&&tot>0&&tw!==null&&tw>0){eer=tot/tw;kwton=(tw/1000)/(tot/12000);cop=eer/3.412}
-  else if(tot!==null&&tot>0&&twUb!==null&&twUb>0){eerF=tot/twUb;kwC=(twUb/1000)/(tot/12000);copF=eerF/3.412;if(reer!==null&&reer>0)vsF=100*eerF/reer}
-  else if((tw!==null||twUb!==null)&&(tot===null||tot<=0))M.push('Efficiency needs the total capacity from the Airflow page (CFM, return and supply air readings).');
+  else if(tw!==null&&(tot===null||tot<=0))M.push('Efficiency needs the total capacity from the Airflow page (CFM, return and supply air readings).');
   // plausibility band: an air conditioner in the field is not below 4 or above 25 BTU/h per watt
-  const ev=eer!==null?eer:eerF;
-  if(eer===null&&eerF!==null&&eerF<4)eerLow=true;
-  else if(ev!==null&&(ev<4||ev>25)){bad=true;M.push('The power and cooling numbers do not fit together (efficiency would be '+fmt(ev,1)+' BTU/h per watt): check the watts, volts and amps (watts, not kW), and the airflow readings.');eer=kwton=cop=eerF=kwC=copF=vsF=null;tw=null;twUb=null;pm=null;lab=''}
+  if(eer!==null&&(eer<4||eer>25)){bad=true;M.push('The power and cooling numbers do not fit together (efficiency would be '+fmt(eer,1)+' BTU/h per watt): check the volts, amps and watts (watts, not kW), and the airflow readings.');eer=kwton=cop=null;tw=null;pm=null;lab=''}
   const out=[];
   const show=(tag,u,rla,ids)=>{
     if(u.V!==null&&rv!==null&&rv>0)out.push(cell(tag+' VOLTS',fmt(u.V,0)+' V',fmt(100*u.V/rv,0)+'% of rated',ids[0]));
+    else if(u.V!==null)out.push(cell(tag+' VOLTS',fmt(u.V,0)+' V','type rated volts to check'));
     if(u.A!==null&&rla!==null&&rla>0)out.push(cell(tag+' AMPS',fmt(u.A,1)+' A',fmt(100*u.A/rla,0)+'% of rated',ids[1]));
     else if(u.A!==null)out.push(cell(tag+' AMPS',fmt(u.A,1)+' A','type rated amps to check'));
-    if(u.kva!==null)out.push(cell(tag+' APPARENT POWER',fmt(u.kva,2),'kVA (volts x amps)'));
-    if(u.w!==null&&!bad)out.push(cell(tag+' REAL POWER',fmt(u.w,0)+' W',fmt(u.w/1000,2)+' kW &middot; '+PM[u.m]))};
+    if(u.PF!==null&&!bad)out.push(cell(tag+' POWER FACTOR',fmt(u.PF,2),u.m==='asm'?'assumed (measureQuick-style default)':u.m==='meas'?'measured (watts &divide; volts x amps)':'measured'));
+    if(u.w!==null&&!bad)out.push(cell(tag+' POWER',fmt(u.w,0)+' W',fmt(u.w/1000,2)+' kW &middot; '+PM[u.m]))};
   show('CONDENSER',C,crla,['wCv','wCa']);show('AIR HANDLER',H,hfla,['wHv','wHa']);
   if(tw!==null)out.push(cell('TOTAL SYSTEM POWER',fmt(tw,0)+' W',fmt(tw/1000,2)+' kW &middot; '+lab));
-  else if(twUb!==null)out.push(cell('TOTAL SYSTEM POWER: AT MOST',fmt(twUb,0)+' W',lab+': real watts cannot be higher'));
   if(eer!==null){out.push(cell('EER (FIELD ESTIMATE)',fmt(eer,1),'BTU/h per watt &middot; '+lab),cell('KW PER TON',fmt(kwton,2),'kW / ton'),cell('COP',fmt(cop,2),'ratio'));
     if(reer!==null&&reer>0)out.push(cell('VS RATED EER',fmt(100*eer/reer,0)+'%','of the rated EER'))}
-  else if(eerF!==null){
-    out.push(cell('EER AT LEAST',fmt(eerF,1),'BTU/h per watt. A floor ('+lab+'): real watts cannot be higher than volts x amps'+(eerLow?'; real efficiency is higher':'')),cell('KW PER TON AT MOST',fmt(kwC,2),'kW / ton (a ceiling)'),cell('COP AT LEAST',fmt(copF,2),'ratio'));
-    if(vsF!==null)out.push(cell('VS RATED EER: AT LEAST',fmt(vsF,0)+'%',vsF>=100?'meets the rated EER':'can&rsquo;t tell without watts or power factor'));
-    M.push((realC||realH)?'Type watts or power factor for the '+(realC?'air handler':'condenser')+' too, for a real EER. Until then efficiency is shown only as a floor.':'No watts or power factor typed, so efficiency is shown only as a floor. Type watts (or power factor) for a real EER.')}
-  const pnote=pm?'Power used for efficiency: '+lab+(pm==='floor'?'. Type watts or power factor for a real EER.':'.'):'';
+  const pnote=pm?'Power worked out with: '+lab+'.':'';
   ['pwrNote','pwrNoteG'].forEach(id=>{if($(id))$(id).textContent=pnote});
-  window.__calc=Object.assign(window.__calc||{},{eer:eer,Cw:bad?null:C.w,Hw:bad?null:H.w,Cm:C.m,Hm:H.m,tw:tw,twUb:twUb,pm:pm,pmLabel:eerLow?lab+'; real efficiency is higher':lab,kwton:kwton,cop:cop,eerFloor:eerF,kwtonCeil:kwC,copFloor:copF,vsFloor:vsF,Cva:C.kva,Hva:H.kva,pwBad:bad,twUsed:!bad&&twIn!==null});
+  window.__calc=Object.assign(window.__calc||{},{eer:eer,Cw:bad?null:C.w,Hw:bad?null:H.w,Cm:C.m,Hm:H.m,Cpf:bad?null:C.PF,Hpf:bad?null:H.PF,tw:tw,twUb:null,pm:pm,pmLabel:lab,kwton:kwton,cop:cop,eerFloor:null,kwtonCeil:null,copFloor:null,vsFloor:null,Cva:C.kva,Hva:H.kva,pwBad:bad,twUsed:!bad&&twIn!==null});
   $('elOut').innerHTML=out.join('');
   if($('wCv'))word($('wCv'),100*C.V/rv,{lo:90,hi:110,single:false},0);if($('wHv'))word($('wHv'),100*H.V/rv,{lo:90,hi:110,single:false},0);
   if($('wCa'))word($('wCa'),100*C.A/crla,{lo:-1,hi:100,single:false},10);if($('wHa'))word($('wHa'),100*H.A/hfla,{lo:-1,hi:100,single:false},10);
   $('eMsg').textContent=M.join(' ');
 }
-['resp','sesp','fsize','fcount','fkind','rcap','mocp','brk','mca','rseer','rdb','sdb','rhv','shv','rmode','smode','cfm','tons','tesp','tespmax','tsp1','tsp2','tpt1','tpt2','oat','dcfm','seer','meter','tsh1','tsh2','tsc1','tsc2'].forEach(id=>$(id).addEventListener('input',()=>{draw();draw2()}));
-['cph','hph','rv','cv','ca','cpf','crla','cfla','hv','ha','hpf','hfla','reer','cw','hw','twt','hblow','hest'].forEach(id=>$(id).addEventListener('input',draw3));
-['hblow','hest'].forEach(id=>$(id).addEventListener('change',draw3));
+['qcCap','qcFloat','qcInsul','resp','sesp','fsize','fcount','fkind','rcap','mocp','brk','mca','rseer','rdb','sdb','rhv','shv','rmode','smode','cfm','tons','tesp','tespmax','tsp1','tsp2','tpt1','tpt2','oat','dcfm','seer','meter','tsh1','tsh2','tsc1','tsc2'].forEach(id=>$(id).addEventListener('input',()=>{draw();draw2()}));
+['cph','hph','rv','cv','ca','cpf','crla','cfla','hv','ha','hpf','hfla','reer','cw','hw','twt'].forEach(id=>$(id).addEventListener('input',draw3));
 $('twt').addEventListener('input',()=>{$('twsrc').value=''});
 [['rmode','rhv','rhl','Return'],['smode','shv','shl','Supply']].forEach(([m,v,l,nm])=>$(m).addEventListener('change',()=>{const rh=$(m).value==='rh';$(l).textContent=nm+(rh?' RH (%)':' wet bulb (\u00B0F)');$(v).value='';draw2()}));
 $('ref').addEventListener('input',draw2);$('atm').addEventListener('input',draw2);
@@ -1166,6 +1174,7 @@ function renderGridCalc(){
   if(c.sc!=null)o.push(tileHTML('SUBCOOLING',fmt(c.sc,1),'°F'));
   if(c.split!=null)o.push(tileHTML('TEMP SPLIT',fmt(c.split,1),'°F'));
   if(c.tot!=null)o.push(tileHTML('TOTAL CAPACITY',fmt(c.tot,0),'BTU/h'));
+  if(c.tw!=null)o.push(tileHTML('TOTAL POWER',fmt(c.tw,0),'W &middot; '+(c.pmLabel||'')));
   if(c.eer!=null)o.push(tileHTML('EER (ESTIMATE)',fmt(c.eer,1),'BTU/h per watt &middot; '+(c.pmLabel||'')));
   if(c.eerFloor!=null)o.push(tileHTML('EER AT LEAST',fmt(c.eerFloor,1),'floor: '+(c.pmLabel||'volts x amps only')));
   $('gridCalc').innerHTML=o.length?o.join(''):'<p class="mut" style="grid-column:1/-1">Results show up here as you type.</p>';
@@ -1332,7 +1341,7 @@ function computeFlags(){
 const FLAGTXT={black:'BLACK FLAG',caution:'CAUTION',red:'RED FLAG',yellow:'YELLOW FLAG',green:'TARGETS MET',partial:'SOME CHECKS MISSING',na:'NO FLAGS YET'};
 const FLAGICO={black:'⚑',caution:'⚠',red:'⚑',yellow:'⚑',green:'✔',partial:'◐',na:'⚑'};
 const FLAGCOL={black:'#111',caution:'#e0a800',red:'#d32f2f',yellow:'#e0a800',green:'#2e9e4f',partial:'#6b7a90',na:'#9aa4af'};
-function updateFlagBtns(){const f=computeFlags();document.querySelectorAll('.flagbtn').forEach(b=>{b.querySelector('.fltxt').textContent=FLAGTXT[f.top];b.setAttribute('aria-label','Open diagnostics. Current flag: '+FLAGTXT[f.top]);b.dataset.f=f.top;const i=b.querySelector('.flico');i.textContent=FLAGICO[f.top];if(!b.classList.contains('flagbar')){i.style.color=FLAGCOL[f.top];b.style.borderColor=FLAGCOL[f.top]}})}
+function updateFlagBtns(){try{renderTechNotes()}catch(e){}const f=computeFlags();document.querySelectorAll('.flagbtn').forEach(b=>{b.querySelector('.fltxt').textContent=FLAGTXT[f.top];b.setAttribute('aria-label','Open diagnostics. Current flag: '+FLAGTXT[f.top]);b.dataset.f=f.top;const i=b.querySelector('.flico');i.textContent=FLAGICO[f.top];if(!b.classList.contains('flagbar')){i.style.color=FLAGCOL[f.top];b.style.borderColor=FLAGCOL[f.top]}})}
 const SUMTXT={black:'A reading is past a limit that could lead to system or compressor failure if it is left unresolved. Deal with it as soon as possible.',caution:'The system may not be steady yet, or the condenser may still be wet. Wait, then re-check before trusting the other flags.',red:'One or more readings are well outside your targets, or several small problems are showing at the same time.',yellow:'A reading is a little outside your target. Keep an eye on it: small problems can add up.',green:'Everything that was checked against the calculated targets is inside them.',partial:'What could be checked is inside its targets, but the refrigerant charge (superheat and subcooling) could not be checked yet. Pick the metering device on the Job tab and type the pressures and line temperatures.',na:'Type your readings (Readings tab) and pick the metering device and efficiency band (Job tab) to see flags here.'};
 // ---- overlay
 let lastFocus=null;
@@ -1552,18 +1561,18 @@ function readingGroups(f,c){
     it('Airflow per ton','Airflow for each ton of cooling the system is rated for.',c.cpt,'CFM per ton',0,'calc',fl('cpt')),
     typ('Total external static pressure','How hard the fan has to push air through the ducts and filter. In. WC means inches of water column.','tesp','in. WC',2,fl('tesp'))]});
   const cA=fl('cA'),hA=fl('hA'),cV=fl('cV'),hV=fl('hV');
-  const ml=k=>({meas:'measured watts',meter:'measured watts from the utility meter (whole-house estimate)',vapf:'volts x amps x power factor',est:'estimate with typical power factor 0.55',floor:'volts x amps only (floor)'})[k]||'';
+  const ml=k=>({meas:'measured watts',meter:'measured watts from the utility meter (whole-house estimate)',vapf:'measured power factor',asm:'power factor assumed 0.95'})[k]||'';
   g.push({title:'Electrical',items:[
     typ('Condenser volts','The voltage reaching the outdoor unit.','cv','V',0,cV,pct(c.cVp,'the rated volts')),
     typ('Condenser amps','The electric current the outdoor unit is using.','ca','A',1,cA,pct(c.cAp,'the rated amps')),
     (c.Cm==='meas'&&!c.pwBad?typ('Condenser watts (typed)','Real power read on a meter that shows watts.','cw','W',0):it('','',null,'',0,'typed')),
-    typ('Condenser power factor','How efficiently the outdoor unit uses the power it draws (0.3 to 1.0).','cpf','',2),
-    it('Condenser real power','The power the outdoor unit actually uses, in watts.',c.Cw,'W',0,'calc',null,c.Cm?ml(c.Cm):''),
+    it('Condenser power factor','How much of volts x amps is real power.',c.Cpf,'',2,'calc',null,c.Cm==='asm'?'assumed (standard default)':c.Cm==='meas'?'worked out from the measured watts':c.Cm==='vapf'?'measured':''),
+    it('Condenser power','The power the outdoor unit uses, in watts.',c.Cw,'W',0,'calc',null,c.Cm?ml(c.Cm):''),
     typ('Air handler volts','The voltage reaching the indoor unit.','hv','V',0,hV,pct(c.hVp,'the rated volts')),
     typ('Air handler amps','The electric current the indoor unit is using.','ha','A',1,hA,pct(c.hAp,'the rated amps')),
     (c.Hm==='meas'&&!c.pwBad?typ('Air handler watts (typed)','Real power read on a meter that shows watts.','hw','W',0):it('','',null,'',0,'typed')),
-    typ('Air handler power factor','How efficiently the indoor unit uses the power it draws (0.3 to 1.0).','hpf','',2),
-    it('Air handler real power','The power the indoor unit actually uses, in watts.',c.Hw,'W',0,'calc',null,c.Hm?ml(c.Hm):''),
+    it('Air handler power factor','How much of volts x amps is real power.',c.Hpf,'',2,'calc',null,c.Hm==='asm'?'assumed (standard default)':c.Hm==='meas'?'worked out from the measured watts':c.Hm==='vapf'?'measured':''),
+    it('Air handler power','The power the indoor unit uses, in watts.',c.Hw,'W',0,'calc',null,c.Hm?ml(c.Hm):''),
     (c.twUsed?typ:(()=>it('','',null,'',0,'typed')))('Total system watts (typed)','Real power for the outdoor unit and the air handler together.','twt','W',0,null,c.pm==='meter'?'from the utility meter (whole-house estimate)':''),
     it('Total system power','Outdoor unit plus indoor unit, in watts.',c.tw,'W',0,'calc',null,c.pmLabel||''),
     it('Total system power: at most','Volts x amps for both units. Real watts cannot be higher than this.',c.twUb,'W',0,'calc',null,c.pmLabel||'volts x amps only (floor)')]});
@@ -1574,9 +1583,9 @@ function readingGroups(f,c){
     it('Sensible heat ratio','The share of the cooling that lowers temperature rather than removing moisture.',c.shr,'',2,'calc'),
     it(c.pm==='est'?'Efficiency (EER), estimate':'Efficiency (EER)','Cooling in BTU per hour for each watt of electricity. This is a field estimate.',c.eer,'BTU/h per watt',1,'calc',null,c.pmLabel||''),
     it('Efficiency (EER): at least','A floor, not a measured EER: real watts cannot be higher than volts x amps, so the true EER is this or better.',c.eerFloor,'BTU/h per watt',1,'calc',null,c.pmLabel||'volts x amps only (floor)'),
-    it('Power per ton of cooling','Kilowatts of electricity used for each ton of cooling.',c.kwton,'kW per ton',2,'calc',null,c.pmLabel||''),
+    it('Power per ton of cooling','Kilowatts of electricity used for each ton of cooling.',c.kwton,'kW per ton',2,'calc',null,''),
     it('Power per ton of cooling: at most','A ceiling: real power cannot be higher than volts x amps.',c.kwtonCeil,'kW per ton',2,'calc',null,c.pmLabel||'volts x amps only (floor)'),
-    it('Coefficient of performance (COP)','Cooling delivered divided by electricity used, in the same units.',c.cop,'',2,'calc',null,c.pmLabel||''),
+    it('Coefficient of performance (COP)','Cooling delivered divided by electricity used, in the same units.',c.cop,'',2,'calc',null,''),
     it('Coefficient of performance (COP): at least','A floor: the true value is this or better.',c.copFloor,'',2,'calc',null,c.pmLabel||'volts x amps only (floor)')]});
   return g}
 function rtRow(tb,x){
@@ -1653,6 +1662,8 @@ $('tcFile').addEventListener('change',async()=>{const f=$('tcFile').files[0];if(
   try{const d=await tcShrink(f);if(!d){$('tcMsg').textContent='That photo could not be made small enough. Try another one.';return}const o=tcLoad();o.p=d;tcSave(o);tcUi();$('tcMsg').textContent='Photo saved on this phone ('+Math.round(d.length*0.75/1024)+' KB).'}catch(e){$('tcMsg').textContent='Could not read that photo.'}});
 $('tcDel').onclick=()=>{const o=tcLoad();delete o.p;tcSave(o);tcUi()};
 ['tcType','tcNum'].forEach(id=>$(id).addEventListener('input',()=>{const o=tcLoad();o.t=$('tcType').value;o.n=$('tcNum').value.trim().slice(0,40);tcSave(o)}));
+['eqType','hpump','qcOdor','qcPlan','qcCap','qcFloat','qcInsul'].forEach(id=>$(id).addEventListener('change',()=>{try{renderTechNotes()}catch(e){}}));
+document.querySelectorAll('#wpCard input').forEach(i=>i.addEventListener('change',()=>{try{renderTechNotes()}catch(e){}}));
 $('tcType').addEventListener('change',()=>{const o=tcLoad();o.t=$('tcType').value;tcSave(o)});
 tcUi();
 // ---- electrical tools (Tools tab) ----
@@ -1761,6 +1772,243 @@ function diagramEl(f,c,m,D){
   const w=E('div','rdiag');const sv=svgEl('0 0 460 800');sv.setAttribute('role','img');sv.setAttribute('aria-label','System diagram with the readings at their places');sv.innerHTML=g;w.appendChild(sv);
   const top=D&&D[0];if(top){const t=E('div','rdtop');t.style.borderColor=FLAGCOLR[top.lvl]||'#9aa4af';t.appendChild(E('b','','Top finding: '));t.appendChild(document.createTextNode(top.txt+'.'));w.appendChild(t)}
   return w}
+// ---- Recommended next steps (research/08-recommendations.md; HVAC School guidance; our own groups and cut-offs). No prices. ----
+// Returns customer items (Fix now / Plan for soon / Optional), a gate message, and technician-only notes (never printed).
+function recommend(f,c,m){
+  const R={gate:'',items:[],tech:[],info:[]};
+  const ck=id=>{const e=$(id);return !!(e&&e.checked)},val=id=>{const e=$(id);return e?e.value:''};
+  const row=k=>f.rows.find(r=>r.k===k&&r.e)||null,pos=k=>{const r=row(k);return r?r.e.pos:null},lvl=k=>{const r=row(k);return r?r.e.level:null};
+  const add=(grp,key,name,benefit,why)=>{if(!R.items.some(x=>x.key===key))R.items.push({grp:grp,key:key,name:name,benefit:benefit,why:why})};
+  const note=t=>{if(!R.tech.includes(t))R.tech.push(t)};
+  const f1=v=>fmt(v,1),f0=v=>fmt(v,0);
+  // gate 1: preliminary readings -> nothing to sell
+  const topOff=ck('wpRef')&&!ck('wpLeak'),TOPN='Refrigerant was added today: a leak search should be offered once the system is steady.';
+  if(f.caution||(m.appr!=null&&m.appr<0)){R.gate='Readings are preliminary; we will re-check before recommending anything.';if(topOff)note(TOPN);return R}
+  const sh=pos('sh'),sc=pos('sc'),pat=sh&&sc&&sh!=='in'&&sc!=='in'?sh+'|'+sc:'';
+  const shL=lvl('sh'),scL=lvl('sc');const patRed=shL==='red'||scL==='red';
+  const td=num($('td').value),dl=num($('blkDL').value),dlim=dl!==null&&dl>0?dl:225;
+  const older=['30','25'].includes(val('seer'));
+  const lowSat=c.lowSat!=null&&isFinite(c.lowSat)?c.lowSat:null;
+  // gate 6: black flag -> only the urgent repair
+  if(f.bl.length){
+    const hot=td!==null&&td>dlim;
+    add('now','urgent',hot?'Urgent repair visit to find why the compressor is running hot':'Urgent repair visit','Fixing the cause now can save the compressor, the most expensive part.',hot?'the discharge line measured '+f0(td)+'°F (limit '+dlim+'°F)':'an urgent item was found ('+f.bl.map(x=>x.label.toLowerCase()).join(', ')+')');
+    if(older&&(hot||m.pctRated!=null&&m.ratedTyped&&m.pctRated<65||pat==='high|low'))add('now','rvr','Repair-or-replace comparison','You get the facts to choose between fixing this system and a newer, more efficient one.','an older system with an urgent compressor problem');
+    {const mo=num($('mocp').value),bk=num($('brk').value);if(mo!==null&&mo>0&&bk!==null&&bk>mo)add('now','breaker','Breaker / wire correction by a licensed electrician','Matching the breaker to the unit’s label is a safety and code requirement that protects the wiring.','the breaker is '+bk+' A and the unit label allows at most '+mo+' A')}
+    if(hot&&ck('wpCond')&&ck('wpRef'))note('Still hot after the coil cleaning and charge: check superheat, airflow, non-condensables and the compressor.');
+    if(pat==='high|low')note('Pattern says low charge: do a leak search during the urgent visit.');
+    else if(topOff)note(TOPN);
+    capRecs(R);return R}
+  const tespHi=pos('tesp')==='high',cptLo=pos('cpt')==='low',cptHi=pos('cpt')==='high',splitHi=pos('split')==='high',splitLo=pos('split')==='low',dtdHi=m.dtd!=null&&m.dtd>40;
+  const fpmHi=m.fpm!=null&&m.fpm>m.fpmBand.hi,fpmRed=fpmHi&&m.fpm>m.fpmBand.y;
+  const airIssue=fpmHi||tespHi||cptLo||dtdHi||(lowSat!==null&&lowSat<32);
+  const R2=val('rmode')==='rh'?num($('rhv').value):(c.R?c.R.rh:null),rh=c.R?c.R.rh:R2;
+  let coilDone=false;
+  // 1 filter too small for the airflow (a direct measurement)
+  if(fpmHi){const deep=m.filter&&m.filter.fs.d!=null&&m.filter.fs.d>=2;
+    if(deep)note('Filter area is too small for this airflow even with a deep filter: look at a second return or a larger filter grille.');
+    else add(fpmRed?'now':'soon','filter','Upgrade to a 4-inch media filter cabinet (or add a second return filter grille)','A bigger filter lets the system breathe easier, so it cools better and the fan works less.','air through the filter measured '+f0(m.fpm)+' feet per minute (up to '+m.fpmBand.hi+' is good)')}
+  // 4 indoor coil below freezing: airflow first
+  if(lowSat!==null&&lowSat<32){
+    const parts=[ck('wpFilt')?'':'filter',ck('wpEvap')?'':'indoor coil',ck('wpBlower')?'':'blower'].filter(Boolean);
+    if(ck('wpEvap')&&parts.length)note('Indoor coil was cleaned but the coil is still too cold / airflow still low: check the filter, blower and return.');
+    if(!parts.length)note('Filter, coil and blower were all done and the coil is still below 32°F: verify the airflow, then check the charge pattern and the metering device.');
+    else add('now','airflowvisit','Airflow repair visit: '+parts.join(', ').replace(/, ([^,]*)$/,' and $1')+' check','Stops the coil from icing over, which blocks air and can damage the compressor.','the indoor coil measured '+f1(lowSat)+'°F, below freezing');
+    note('Fix the airflow first, then re-check the charge.');coilDone=true}
+  // 3 restriction pattern: static high with low airflow signs
+  if(!coilDone&&tespHi&&(cptLo||dtdHi||splitHi)&&!fpmHi){
+    const red=lvl('tesp')==='red'||lvl('cpt')==='red'||(m.dtd!=null&&m.dtd>45);
+    if(ck('wpEvap'))note('Coil was cleaned but the restriction is still there: check the coil face and fins, filter rack, return and blower wheel.');
+    else add(red?'now':'soon','coil',ck('wpBlower')?'Indoor coil cleaning':'Indoor coil cleaning (and blower wheel cleaning)','A clean indoor coil passes more air and removes more heat and moisture.','static pressure '+fmt(c.tesp,2)+' in. WC'+(cptLo?' with low airflow ('+f0(c.cpt)+' CFM per ton)':'')+(dtdHi?', coil '+f1(m.dtd)+'°F colder than the return air':''));
+    if(ck('wpBlower')&&!ck('wpEvap'))note('Blower was cleaned: check the blower speed setting and duct restrictions.');
+    coilDone=true}
+  // 5 low airflow without high static
+  if(!coilDone&&cptLo&&(dtdHi||splitHi)){
+    if(!ck('wpEvap'))add('soon','coil','Indoor coil cleaning (and blower wheel cleaning)','A clean indoor coil passes more air and removes more heat and moisture.','low airflow ('+f0(c.cpt)+' CFM per ton)'+(dtdHi?' with the coil '+f1(m.dtd)+'°F colder than the return air':' with a high temperature split'));
+    else if(!ck('wpSpeed'))add('soon','speed','Blower speed adjustment','Correct air speed across the coil gives full cooling.','low airflow ('+f0(c.cpt)+' CFM per ton) after the coil was cleaned');
+    else note('Blower speed was already adjusted: confirm with static and the fan table; look at the duct size.')}
+  // 2 / 18 return side too small
+  if(tespHi&&(fpmHi||(m.retShare!=null&&m.retShare>50)||(m.wcfm!=null&&m.wcfmTrue&&m.wcfm>0.58))){
+    if(ck('wpDuct'))note('Ducts were already worked on and static is still high: check the filter, coil and return size.');
+    else add('soon','return','Return duct / return grille enlargement','More return air lowers the strain on the fan, so it lasts longer and moves the air your home needs.','static pressure '+fmt(c.tesp,2)+' in. WC'+(m.retShare!=null?' with '+f0(m.retShare)+'% of it on the return side':''))}
+  if(tespHi&&ck('wpFilt')&&ck('wpEvap'))note('Filter and coil were done and static is still high: measure the filter drop and the coil drop separately; check for crushed flex and closed dampers before quoting duct work.');
+  // 6 / 7 condenser
+  const ctHi=pos('ctoa')==='high',ctLo=pos('ctoa')==='low',apHi=m.appr!=null&&m.appr>12;
+  const condHi=ctHi||(apHi&&!ctLo);
+  if(ctLo&&apHi)note('Condensing temperature reads LOW but the approach reads HIGH: they disagree; re-check the outdoor air reading (shade, air entering the coil) and the liquid line clamp.');
+  if(condHi&&!pat){
+    const ampHi=pos('cA')==='high',red=(ctHi&&lvl('ctoa')==='red')||(apHi&&m.appr>15)||ampHi;
+    if(ck('wpCond'))note('Condenser was cleaned and the condensing temperature / approach is still high: check fan speed and blade, fins, hot-air recirculation, overcharge or non-condensables.');
+    else if(ck('wpFan'))note('Fan motor was replaced and it is still high: check the coil, blade and capacitor.');
+    else add(red?'now':'soon','cond','Condenser (outdoor) coil cleaning','A clean outdoor coil lowers the pressure the compressor works against, cutting electricity use and wear.',[ctHi?'the outdoor coil runs '+f1(c.ctoa)+'°F above the outdoor air, more than its target':'',apHi?'the liquid line is '+f1(m.appr)+'°F above the outdoor air (up to 12 is normal)':''].filter(Boolean).join(', and ')+(ampHi?', with high condenser amps':''));
+    if(ampHi&&ck('wpCap'))note('Capacitor was replaced and amps are still high: check the volts, the coil and the charge.')}
+  // 8 amps high on its own
+  if(pos('cA')==='high'&&!condHi){
+    if(val('qcCap')==='out'&&!ck('wpCap'))add('soon','cap','Capacitor replacement','A healthy capacitor helps the motor start and run without overheating.','the capacitor tested outside its rating and the condenser amps are high');
+    else if(!ck('wpCap'))note('Condenser amps are high: check the run capacitor under load (label tolerance), the contactor, the coil and the charge.')}
+  else if(val('qcCap')==='out'&&!ck('wpCap'))add('soon','cap','Capacitor replacement','A healthy capacitor helps the motor start and run without overheating.','the capacitor tested outside the tolerance printed on it');
+  // 9-12 refrigerant: only from the superheat + subcooling pattern, airflow first
+  if(pat==='high|low'){
+    if(airIssue){note('Pattern says low charge, but airflow is not right yet: fix the airflow, then re-check the refrigerant.');add('soon','recheck','Refrigerant re-check after the airflow repair','Checking the charge after the airflow is fixed avoids adding refrigerant that is not needed.','high superheat with low subcooling')}
+    else if(ck('wpLeak'))note('Leak was repaired but the pattern still says low: confirm the charge was weighed in and re-check after 15 minutes.');
+    else{add(patRed?'now':'soon','leak','Refrigerant leak search (find and repair), then correct the charge','Finding the leak stops paying for refrigerant again and keeps the compressor cool.','high superheat with low subcooling');
+      if(ck('wpRef'))note('Refrigerant was added today; a leak search prevents a repeat.')}}
+  if(ck('wpRef')&&!ck('wpLeak')&&!R.items.some(x=>x.key==='leak')){add('soon','leak','Refrigerant leak search','Refrigerant does not get used up: a system that needed refrigerant has a leak, and finding it prevents paying for refrigerant again.','refrigerant was added today');note('Refrigerant was added today without a leak repair: offer the leak search even if the readings now look fine.')}
+  if(pat==='high|high')note('Superheat and subcooling are both high: check the temperature drop across the filter-drier and the metering device; confirm a restriction before quoting.');
+  if(pat==='low|high')note(ck('wpRef')?'Refrigerant was added today and the pattern now says overcharged: recover to the target.':'Pattern says overcharged: check for a wet condenser, a recent top-off and non-condensables; recover to the maker’s charge.');
+  if(pat==='low|low')note('Superheat and subcooling are both low: possible overfeeding metering device or weak compressor; more tests needed.');
+  if(airIssue&&sh&&sh!=='in'&&!pat)note('Re-check the superheat after the airflow work.');
+  // 13 discharge line (non-black: only if a typed limit is higher than the reading)
+  // 14 / 15 / 16 electrical
+  const vP=num($('et_mP')?$('et_mP').value:''),vU=num($('et_mU')?$('et_mU').value:''),vd=vP!==null&&vU!==null&&vP>0&&vU<=vP?RM.vdPct(vP,vU):null;
+  const vBad=['cV','hV'].some(k=>lvl(k)&&lvl(k)!=='green'),vLow=['cV','hV'].some(k=>pos(k)==='low');
+  if(vBad&&vd!==null&&vd>3){
+    if(ck('wpTight')||ck('wpWire')||ck('wpDisc'))note('Connections were done and the drop is still over 3%: check the wire size against the MCA and the run length.');
+    else add(['cV','hV'].some(k=>lvl(k)==='red')?'now':'soon','conn','Electrical connection repair','Good connections stop power loss and heat that can burn wires and damage motors.','the voltage drops '+fmt(vd,1)+'% between the panel and the unit')}
+  else if(vLow&&vd!==null&&vd<=3){R.info.push('The power coming into the home is low; we suggest calling the power company.');note('Supply voltage is low at the panel too: do NOT add a hard-start kit for low supply voltage.')}
+  else if(vLow&&vd===null)note('Volts are low at the unit: measure the voltage drop from the panel (Tools > Electrical tools) before recommending anything.');
+  const mo=num($('mocp').value),bk=num($('brk').value);
+  if(mo!==null&&mo>0&&bk!==null&&bk>mo)add('now','breaker','Breaker / wire correction by a licensed electrician','Matching the breaker to the unit’s label is a safety and code requirement that protects the wiring.','the breaker is '+bk+' A and the unit label allows at most '+mo+' A');
+  // 19 duct leaks / 23 delivered cooling
+  const chargeOk=(!sh||sh==='in')&&(!sc||sc==='in');
+  if((m.dtd!=null&&m.dtd<30)||(m.pctRated!=null&&m.ratedTyped&&m.pctRated<70&&!airIssue&&chargeOk)){
+    if(ck('wpDuct'))note('Ducts were sealed and the coil temperature difference is still low: compare return-grille and plenum dew points to confirm remaining leaks.');
+    else add('soon','ductleak','Duct leak check and duct sealing (return side first)','Sealing leaks stops hot, humid attic air from being pulled into your system, so you get the cooling you pay for.',m.dtd!=null&&m.dtd<30?'the indoor coil is only '+f1(m.dtd)+'°F colder than the return air':'the system delivered about '+f0(m.pctRated)+'% of its rated cooling')}
+  if(m.pctRated!=null&&m.ratedTyped&&m.pctRated<70)R.info.push('Your system is delivering about '+f0(m.pctRated)+'% of its rated cooling.');
+  // 20 / 21 / 22 humidity
+  if(rh!=null&&rh>60){
+    if(cptHi&&!ck('wpSpeed'))add('soon','humspeed','Blower speed set for humidity control','Slower air over the cold coil pulls more moisture out, so the home feels less sticky.','return air at '+f0(rh)+'% humidity with high airflow ('+f0(c.cpt)+' CFM per ton)');
+    else if(cptHi&&ck('wpSpeed'))note('Blower speed was already set and airflow is still high: check oversizing, duct leaks and ventilation.');
+    else if(pos('cpt')==='in'&&!airIssue&&!R.items.some(x=>x.key==='ductleak')){if(ck('wpSpeed'))note('Blower speed was already set: check oversizing, duct leaks and ventilation.');add('opt','dehum','Dehumidifier / humidity-control consultation','Keeping indoor humidity near 50% improves comfort and discourages biological growth.','return air at '+f0(rh)+'% humidity')}
+    if(splitLo)note('High humidity lowers the temperature split: judge the capacity with the total BTU instead.')}
+  // 24 repair or replace: older band plus a major problem (age alone never)
+  if(older&&((m.pctRated!=null&&m.ratedTyped&&m.pctRated<65)||(pat==='high|low'&&!airIssue)))add('opt','rvr','Repair-or-replace comparison','You get the facts to choose between fixing this system and a newer, more efficient one.','an older system with '+(pat==='high|low'?'a refrigerant leak pattern':'low delivered cooling'));
+  // 25 / 26 / 29 quick checks
+  if(ck('qcOdor')){if(ck('wpEvap')||ck('wpPan'))note('Coil / pan already cleaned: if the odor comes back, offer UV-C at the coil plus a MERV 8 or better filter.');
+    else add('soon','odor',R.items.some(x=>x.key==='coil')?'Drain pan cleaning and treatment (with the coil cleaning above)':'Indoor coil and drain pan cleaning and treatment','Keeps the coil and pan clean so odors and biological growth do not come back.','odor or biological growth seen at the indoor coil')}
+  if(['none','bad'].includes(val('qcFloat')))add('soon','float','Water safety (float) switch','Shuts the system off before a clogged drain can leak into your home.',val('qcFloat')==='none'?'no float switch found':'the float switch did not work');
+  else if(ck('wpDrain')&&!val('qcFloat'))note('Drain was cleared: confirm a float switch is present and tested.');
+  if(val('qcInsul')==='bad'&&!ck('wpInsul'))add('opt','insul','Line insulation replacement','Keeps the cold line from picking up heat outside, so cooling reaches your home.','the suction line insulation is missing or damaged');
+  // 27 maintenance plan: optional, only when cleaning was done, never for plan members
+  if(['wpEvap','wpCond','wpDrain','wpPan','wpFilt'].some(ck)&&!ck('qcPlan'))add('opt','plan','Maintenance plan','Regular visits catch dirt, drain and electrical problems before they become breakdowns.',['wpEvap','wpCond','wpDrain','wpPan'].some(ck)?'cleaning was needed on this visit':'regular visits keep the system clean and checked');
+  // max 3 in Fix now; the rest moves to Plan for soon
+  capRecs(R);
+  return R}
+// order: safety first (breaker over the label maximum, voltage problems, urgent repair, water safety switch), then Fix now (red), then Plan for soon, then Optional.
+// Caps: Fix now 3 (the breaker item is never capped), Plan for soon + Optional 5 together with Plan for soon first (Optional at most 2);
+// only the lowest-priority leftovers go to the one-line footnote.
+function capRecs(R){
+  const SAFE={breaker:0,urgent:1,conn:2,float:3},gr={now:1,soon:2,opt:3};
+  const rank=x=>(x.key in SAFE?0:gr[x.grp]||4)*10+(x.key in SAFE?SAFE[x.key]:0);
+  const L=R.items.map((x,i)=>({x:x,i:i})).sort((a,b)=>rank(a.x)-rank(b.x)||a.i-b.i).map(o=>o.x);
+  L.forEach(x=>{if(x.key==='breaker'||x.key==='urgent')x.grp='now'});
+  const now=L.filter(x=>x.grp==='now'),keepNow=[],over=[];
+  now.forEach(x=>{if(x.key==='breaker'||keepNow.filter(y=>y.key!=='breaker').length<3)keepNow.push(x);else over.push(x)});
+  over.forEach(x=>{x.grp='soon'});
+  const soon=over.concat(L.filter(x=>x.grp==='soon'&&!over.includes(x))),opt=L.filter(x=>x.grp==='opt');
+  const soonKeep=soon.slice(0,5),soonMore=soon.slice(5),optKeep=opt.slice(0,Math.max(0,Math.min(2,5-soonKeep.length))),optMore=opt.slice(optKeep.length);
+  R.more=[];soonMore.concat(optMore).forEach(x=>{x.grp='more';R.more.push(x.name)});
+  R.items=keepNow.concat(soonKeep,optKeep,soonMore,optMore)}
+function recsEl(R){
+  const g=E('div','rgroup rrecs');g.appendChild(E('h2','rh2','Recommended next steps'));
+  if(R.gate){g.appendChild(E('p','',R.gate));return g}
+  if(!R.items.length&&!R.info.length){g.appendChild(E('p','rsmall','No extra services are recommended from today’s readings.'));return g}
+  const more=R.more||[];
+  g.appendChild(E('p','rsmall','Based on today’s readings. Each item is your choice: your technician can explain it and show you the readings.'));
+  R.info.forEach(t=>g.appendChild(E('p','rsay',t)));
+  [['now','Fix now'],['soon','Plan for soon'],['opt','Optional']].forEach(([k,t])=>{const its=R.items.filter(x=>x.grp===k);if(!its.length)return;
+    g.appendChild(E('div','rrech rg-'+k,t));
+    its.forEach(x=>{const w=rEl(g,'div','rrec rg-'+k);w.dataset.key=x.key;w.appendChild(E('b','',x.name));w.appendChild(E('div','',x.benefit));w.appendChild(E('div','rsmall','Why: '+x.why+'.'))})});
+  if(more.length)g.appendChild(E('p','rsmall rmore','Other items your technician can explain: '+more.join('; ')+'.'));
+  return g}
+function renderTechNotes(){const box=$('techNotes');if(!box)return;let R,CL;try{const f=computeFlags(),c=window.__calc||{},m=reportMetrics(f);R=recommend(f,c,m);CL=checklists(f,c,m)}catch(e){box.hidden=true;return}
+  const openK=[...box.querySelectorAll('details.ckp[open]')].map(d=>d.dataset.p);
+  box.textContent='';if(!R.tech.length&&!CL.stop&&!CL.list.length){box.hidden=true;return}box.hidden=false;
+  box.appendChild(E('b','','For the technician (not on the report)'));
+  if(R.tech.length){const u=E('ul','cl');R.tech.forEach(t=>u.appendChild(E('li','',t)));box.appendChild(u)}
+  if(CL.stop||CL.list.length){box.appendChild(E('b','ckh','What to check'));const el=checklistEl(CL);if(openK.length)el.querySelectorAll('details.ckp').forEach(d=>{d.open=openK.includes(d.dataset.p)});box.appendChild(el)}}
+// ---- Diagnostic checklists for the technician (research/09-diagnostic-checklists.md). Technician only: never printed. ----
+// Items marked UNVERIFIED in the research are left out. Ordering inside each list and across patterns is ours (look, airflow, then refrigerant).
+const CKSRC={HS5:'https://hvacrschool.com/the-5-pillars-of-residential-ac-refrigerant-circuit-diagnosis/',FRZ:'https://hvacrschool.com/ac-systems-freeze',AF:'https://hvacrschool.com/impacts-of-decreasing-evaporator-air-flow/',GAUGE:'https://www.hvacrschool.com/case-checking-charge-without-using-gauges/',SH:'https://hvacrschool.com/what-should-my-superheat-be/',RESTR:'https://hvacrschool.com/diagnosing-finding-refrigerant-restriction/',FD:'https://www.achrnews.com/articles/145687-how-to-diagnose-partially-restricted-filter-driers',TXVU:'https://www.achrnews.com/articles/146988-reasons-why-txvs-underfeed-refrigerant',TXVB:'https://www.achrnews.com/articles/142410-how-to-diagnose-a-thermostatic-expansion-valve-failure',IC:'https://www.achrnews.com/articles/84841-troubleshooting-inefficient-compressors',RV:'https://hvacrschool.com/diagnosing-a-reversing-valve/',NC:'https://hvacrschool.com/non-non-condensables',NC2:'https://www.hvacrschool.com/podcasts/non-condensibles-2/',DLT:'https://www.hvacrschool.com/why-discharge-line-temperature-is-a-useful-reading/',DT:'https://www.achrnews.com/articles/152881-what-causes-high-compressor-discharge-temperatures',COND:'https://www.hvacrschool.com/cleaning-condenser-coils-still-works/',APPR:'https://hvacrschool.com/approach-method-charging-condenser-efficiency',DTD:'https://hvacrschool.com/troubleshooting-with-dtd/',KEEPUP:'https://www.hvacrschool.com/3-things-to-check-when-the-unit-wont-keep-up/',ECM:'https://www.hvacrschool.com/blower-fan-watt-draw-considerations-for-ecms/',ECMP:'https://hvacrschool.com/podcasts/troubleshooting-the-modern-ecm',BLW:'https://www.achrnews.com/articles/131184-diagnosing-and-solving-blower-motor-problems',VD:'https://www.hvacrschool.com/what-causes-voltage-drop-and-how-to-deal-with-it/',CAP:'https://hvacrschool.com/testing-run-capacitors-smart-easy-way/',AMP:'https://www.achrnews.com/articles/115601-the-professor-compressor-amperage-data',DOEF:'https://basc.pnnl.gov/resource-guides/high-merv-filter',GRILLE:'https://www.hvacrschool.com/sizing-return-grilles/',HUM:'https://www.hvacrschool.com/how-to-reduce-indoor-humidity/',LEAK:'https://www.hvacrschool.com/refrigerant-leak-detection-and-prevention-epic-article/',NCA:'https://www.achrnews.com/articles/102428-checking-for-noncondensables'};
+// item = [what to check, confirms it if..., source id]; variants = [condition key, text, source id]
+const CK={
+ P9:{h:'The compressor is running hot - find out why today.',i:[['Confirm the reading: clamp on the discharge line 3-6 in. from the compressor, insulated; compare with the compressor maker’s limit','the reading holds with a good clamp spot','DLT'],['Check suction superheat first','superheat is high: low charge, restriction, underfeeding metering device, or a poorly insulated suction line','DT'],['Check the head side: dirty condenser, slow or failed outdoor fan, recirculation, overcharge, non-condensables','head pressure is high','DT'],['Work out the compression ratio with absolute pressures (psig + 14.7)','the ratio is high','DT'],['Then follow the low-charge, restriction, overcharge or outdoor-coil checklist, whichever side is off','one of those patterns shows','HS5']],v:[]},
+ P2:{h:'The indoor coil is colder than freezing - fix the air first.',i:[['Look for ice on the coil, suction line or service valve; if iced, shut the compressor off and defrost fully before measuring','ice or frost is present','FRZ'],['Ask about a much lower thermostat setting or a recent fan setting change','a very low setpoint or long runtime started it','FRZ'],['Work through the airflow checklist (filter, return, registers, coil face, blower wheel, speed, static, ducts)','an airflow item is found','FRZ'],['Watch the blower through a full call','the blower cycles off or the motor runs hot','BLW'],['Compare head pressure with the outdoor temperature','head is low only because the outdoor air is cool (not a refrigerant fault)','FRZ'],['Then refrigerant: use the superheat + subcooling pattern (low charge or restriction)','the pattern matches after the airflow is fixed','RESTR']],v:[['txv','TXV/EXV: suction keeps dropping as the valve holds superheat.','FRZ'],['piston','Piston/cap tube: superheat can fall to 0 (liquid to the compressor risk).','SH']]},
+ P1:{h:'Not enough air across the indoor coil.',i:[['Filter: look at it; measure the drop across it if there are ports','it is dirty or collapsed, or its drop is a big share of the total static','FRZ'],['Return path: closed or blocked return grilles, furniture, grille too small for the CFM','return static is high or the grille runs over about 400 ft/min','GRILLE'],['Supply registers and zone dampers','registers or dampers are closed','FRZ'],['Indoor coil face (light and mirror on the entering side)','the coil face is matted or its pressure drop is high','GAUGE'],['Blower wheel: dirt on the blades, spins free, correct rotation','the wheel is caked or turning backward','BLW'],['Blower speed setting vs the maker’s fan table for this tonnage and static','it is on a low tap or set for the wrong tons','ECMP'],['Total external static with the door closed','it is over the nameplate maximum (see the static checklist)','ECM'],['Ducts: crushed or kinked flex, collapsed return, undersized duct','static drops sharply across one section or the flex is pinched','FRZ'],['Only then re-measure superheat and subcooling','the pattern clears or shows with good airflow','GAUGE']],v:[['txv','TXV/EXV: superheat stays near target or falls; suction drops further as the valve throttles.','AF'],['piston','Piston/cap tube: superheat falls low and can reach 0 (liquid to the compressor risk).','SH'],['all','PSC blower: airflow falls as static rises; amps may rise; check the capacitor. ECM blower: holds airflow by ramping up, so low airflow points first at the motor/module, its settings or static beyond its range.','ECM'],['hp','Heat pump in cooling: same checks; the indoor coil is the evaporator.','HS5']]},
+ P11:{h:'The blower is pushing against too much resistance.',i:[['Filter drop and filter size','the filter carries a big share of the static','DOEF'],['Coil drop: static before and after the coil','the coil drop is high (dirty coil)','GAUGE'],['Return vs supply: which side carries most of the static','one side is clearly higher (return grille or duct too small is common)','GRILLE'],['Crushed flex, closed dampers, restrictive grilles, undersized ducts','one is found','FRZ']],v:[['all','ECM blower: watts and noise go up and motor life goes down while airflow may still look OK. PSC blower: airflow falls instead.','ECM'],['all','Measure with the cabinet door closed.','ECM']]},
+ P12:{h:'The filter is too small for the airflow.',i:[['Measure the actual filter size and count every filter (grille and unit)','the face area is small for the CFM','DOEF'],['Check the CFM used (measured vs assumed)','the CFM is right','DOEF'],['A bigger or deeper filter, or a second return filter grille','the air speed drops under the limit','GRILLE']],v:[]},
+ P7:{h:'The outdoor unit is running hot - clean and check the outdoor fan first.',i:[['Look: grass, shrubs, fence, debris, a dryer vent or another unit blowing into it','something blocks the air or hot air recirculates','DT'],['Condenser coil: dirt, cottonwood or grass on the inside face, flattened fins','cleaning drops the condensing temperature and amps','COND'],['Outdoor fan: running, right direction and speed, right blade at the right height, capacitor in tolerance','the fan or capacitor is off','APPR'],['Outdoor temperature: measure the air entering the coil, in the shade','the earlier outdoor reading was in the sun','HS5'],['If still high: overcharge or non-condensables (see the overcharge checklist); wrong or mixed refrigerant','the standing test or charge check shows it','NC']],v:[['hp','Heat pump in cooling: the outdoor coil is the condenser - same steps.','HS5']]},
+ P3:{h:'Looks like a low refrigerant charge - find the leak before adding any.',i:[['Confirm the airflow is in range first; if not, fix it and re-measure','airflow is in range','GAUGE'],['Confirm gauges, hoses, the refrigerant on the nameplate, and steady readings','the readings hold','SH'],['Look for oil spots at flares, brazed joints, Schrader cores, service valves and coils','oily residue is found','LEAK'],['Electronic leak detector, then bubbles to pinpoint','a leak is found and bubbles confirm it','LEAK'],['Rule out a restriction: temperature drop across the filter-drier','the drop is small (a drop over about 3°F points to a restriction instead)','FD'],['After the repair: pressure test, deep vacuum, weigh in the maker’s charge, re-check after 15 minutes','superheat and subcooling land on target','LEAK']],v:[['txv','TXV/EXV: confirm subcooling is really low; an underfeeding TXV looks the same but with normal or slightly high subcooling (then see the restriction checklist).','TXVU'],['piston','Piston/cap tube: superheat is the charge indicator; compare with the maker’s target superheat chart.','SH'],['hp','Heat pump: a bypassing reversing valve can also give low subcooling with low head; if suction is high or amps low, see the pumping checklist.','RV']]},
+ P4:{h:'Refrigerant may be blocked before the indoor coil.',i:[['Ask or check: was refrigerant added recently? (Adding to a restriction raises subcooling and head)','refrigerant was added','TXVU'],['Temperature drop across the liquid-line filter-drier with an accurate clamp','more than about 3°F, or frost, across the drier','FD'],['Walk the liquid line for kinks or crushed spots (line set, wall penetration, air handler)','a temperature drop appears across the kink','RESTR'],['Metering device freeze test (blower off briefly)','frost starts before the metering device (inlet screen) or is uneven after the distributor (feeder tubes)','RESTR'],['TXV bulb: tight, insulated, right spot; warm or cool it and watch suction respond','no change in suction: valve or bulb charge failed','TXVB'],['Suction line kinks','a kink is found','RESTR']],v:[['txv','TXV/EXV: also valve set too closed, oil-logged, or moisture freezing at the orifice (on and off).','TXVU'],['piston','Piston: wrong or undersized piston (compare the stamped size with the outdoor unit spec).','FRZ'],['all','The page cannot see the drier: if you measured the drop across it, a drop over about 3°F confirms; under 0.5°F clears the drier.','FD']]},
+ P5:{h:'Looks like too much refrigerant - check the condenser and for air first.',i:[['Confirm the condenser is dry and the readings are steady','a wet or sun-baked coil was not changing the head','GAUGE'],['Condenser coil and fan: clean coil, fan at speed, right blade, no recirculation','one of these is off (rule these out before calling overcharge)','NCA'],['Ask: was refrigerant added recently (top-off)?','refrigerant was added','HS5'],['Non-condensables: flashing at the metering device with high head and subcooling, head swinging; standing test with the unit off 15+ minutes','the pressure matches a temperature higher than the coldest coil','NC2'],['Then recover to the maker’s charge (weigh or chart) and re-check','superheat and subcooling land on target','HS5']],v:[['txv','TXV/EXV: overcharge shows mainly as high subcooling and head; superheat often stays near target.','HS5'],['piston','Piston/cap tube: superheat drops and can reach 0 - liquid can reach the compressor.','SH']]},
+ P6:{h:'The compressor or a valve may not be pumping or seating right.',i:[['Confirm airflow and load are normal (a low load also lowers superheat)','airflow and load are normal','HS5'],['Compare pressures: high suction WITH low head','that pair shows (compressor not pumping, or a bypassing reversing valve on a heat pump)','IC'],['Compressor amps vs the maker’s chart','amps are low','IC'],['Metering: TXV bulb loose or uninsulated, valve stuck open, piston too large (check the bulb first)','the bulb or valve is the cause','TXVB'],['Pump-down test (not on a microchannel coil)','the low side does not drop with the liquid valve closed: the compressor is not pumping','RV']],v:[]},
+ P8:{h:'The condenser is barely warmer than outside - likely low charge or restriction (or a light load).',i:[['Is the load light (cool day, cool house)?','the load is light','HS5'],['With high subcooling: see the overcharge checklist','subcooling is high','APPR'],['With high superheat and low suction: low charge or restriction, chosen by subcooling','superheat is high','APPR']],v:[['hp','Heat pump: low head with low subcooling and high suction can be a bypassing reversing valve.','HS5']]},
+ P10:{h:'Big gap between high and low pressure - low suction, high head, or both.',i:[['Which side is off? Low suction: airflow first, then charge or restriction. High head: outdoor coil, then overcharge','one side clearly is off','DT'],['Check the discharge line temperature','it is hot (see the compressor-hot checklist)','DT']],v:[]},
+ P17:{h:'The unit is getting the wrong voltage.',i:[['Measure at the contactor line side with the compressor running, then at the panel breaker at the same time','the two readings differ (drop) or both are off (supply)','VD'],['Drop over 3%: loose or corroded lugs, contactor terminals, disconnect, undersized or long wire','heat marks or a loose lug are found','VD'],['Low at the panel too: utility supply - suggest calling the power company; do NOT add a hard-start kit for low supply voltage','the panel is low','VD'],['208 V service: type 208 as the rated volts so the check is fair','the rated volts were set for 230','']],v:[['all','ECM blower: needs steady line voltage (no relay on the line side).','ECMP']]},
+ P18:{h:'A motor is drawing more current than its rating.',i:[['Volts low or unbalanced?','volts are off (see the voltage checklist)','VD'],['Condenser amps: dirty condenser, fan, high head, overcharge','one of these shows','COND'],['Run capacitor under load vs the label tolerance; contactor contacts pitted','the capacitor is outside tolerance','CAP'],['Air handler amps: worn bearings (noisy), dirty wheel, capacitor on a PSC motor; high static on an ECM','one of these shows','BLW'],['Compare with the maker’s amp chart, not RLA alone','amps are above the chart value','AMP']],v:[]},
+ P19:{h:'Power is being lost between the panel and the unit.',i:[['Tighten and inspect lugs at the breaker, disconnect and contactor','heat discoloration or a loose lug','VD'],['Wire size vs MCA and the run length','the wire is small for the run','VD'],['High current from the unit','amps are high (see the current checklist)','VD']],v:[]},
+ P20:{h:'Breaker is bigger than the unit label allows - a code and safety issue.',i:[['Read the nameplate MOCP / max fuse and the breaker handle again','the breaker is larger','VD'],['Check the wire size vs MCA','the wire is too small','VD'],['A licensed electrician corrects the breaker or wire','the breaker matches the label','VD']],v:[]},
+ P15:{h:'Warm attic air may be leaking into the return, or the load is light.',i:[['Compare the return-grille temperature with the temperature at the unit return (average both sides of the blower inlet)','the unit return is warmer: leakage','KEEPUP'],['Look at the return plenum, panned returns, filter door and joints for gaps and dirty, discolored insulation','gaps or dirt lines are found','KEEPUP'],['Light load (cool house, cool day)','the load is light','DTD'],['Then charge: low charge also raises the coil temperature','the low-charge pattern shows','HS5']],v:[['horiz','Horizontal attic air handler: return plenum, filter door and duct joints in the attic are the usual places to look.','KEEPUP']]},
+ P16:{h:'The system is delivering less cooling than rated.',i:[['Fix the airflow first (airflow, static and filter checklists)','airflow items are found','GAUGE'],['Duct leaks (warm attic air checklist)','leaks are found','KEEPUP'],['Charge pattern (low charge, restriction, overcharge, pumping)','a pattern shows','HS5'],['Condenser (outdoor coil checklist)','the condenser runs hot','COND'],['Check the measurement: CFM and humidity readings drive the BTU number','a reading was off','HS5']],v:[]},
+ P13:{h:'The air leaving is not much colder than the air coming in.',i:[['Is the return humidity high? High humidity lowers the split - judge with total BTU instead','humidity is high','HS5'],['Heat strips running with the cooling? (strip amps)','strips draw current','HS5'],['Airflow too high (CFM per ton high)','airflow is high','HS5'],['Return leak pulling in attic air (compare return-grille and unit-return temperatures)','the unit return is warmer','KEEPUP'],['Then refrigerant: low charge, restriction, metering, compressor not pumping or valve bypass','a pattern shows','HS5']],v:[]},
+ P14:{h:'Big temperature drop - double-check the airflow and humidity.',i:[['Re-check the airflow number (how was the CFM measured?)','airflow is actually low (see the airflow checklist)','HS5'],['Very dry return air raises the split','the return air is dry','HS5'],['Blower on the wrong speed or turning backward','the speed or rotation is wrong','HS5']],v:[]},
+ P21:{h:'The blower uses a lot of power for the air it moves.',i:[['Static pressure (the usual cause on an ECM)','static is high','ECM'],['Confirm true watts (power meter), door closed, measured CFM','the reading holds','ECM']],v:[]},
+ P22:{h:'Too much air for good moisture removal.',i:[['Verify the CFM; set the blower near 350 CFM per ton (humid climate) per the maker’s table','the airflow is high','HUM'],['Seal duct leaks; check oversizing','leaks or oversizing are found','HUM']],v:[]}};
+const CKORDER=['P9','P2','P1','P11','P12','P7','P3','P4','P5','P6','P8','P10','P17','P18','P19','P20','P15','P16','P13','P14','P21','P22'];
+// which checklists apply right now (the page's own flags and metrics)
+function checklists(f,c,m){
+  if(f.caution||(m.appr!=null&&m.appr<0))return{stop:true,list:[]};
+  const row=k=>f.rows.find(r=>r.k===k&&r.e)||null,pos=k=>{const r=row(k);return r?r.e.pos:null},bad=k=>{const r=row(k);return !!(r&&r.e.level!=='green')};
+  const sh=pos('sh'),sc=pos('sc'),pat=sh&&sc&&sh!=='in'&&sc!=='in'?sh+'|'+sc:'';
+  const td=num($('td').value),dl=num($('blkDL').value),dlim=dl!==null&&dl>0?dl:225;
+  const lowSat=c.lowSat!=null&&isFinite(c.lowSat)?c.lowSat:null;
+  const rh=c.R?c.R.rh:null,txv=['TXV','EXV','AXV'].includes($('meter').value);
+  const vP=num($('et_mP')?$('et_mP').value:''),vU=num($('et_mU')?$('et_mU').value:''),vd=vP!==null&&vU!==null&&vP>0&&vU<=vP?RM.vdPct(vP,vU):null;
+  const mo=num($('mocp').value),bk=num($('brk').value);
+  const on={};
+  if(td!==null&&td>dlim)on.P9=1;
+  if(lowSat!==null&&lowSat<32)on.P2=1;
+  if(m.dtd!=null&&m.dtd>40)on.P1=1;
+  if(pos('tesp')==='high')on.P11=1;
+  if(m.fpm!=null&&m.fpm>m.fpmBand.hi)on.P12=1;
+  if(!pat&&(pos('ctoa')==='high'||(m.appr!=null&&m.appr>12&&pos('ctoa')!=='low')))on.P7=1;
+  if(pat==='high|low')on.P3=1;
+  if(pat==='high|high'||(txv&&sh==='high'&&sc==='in'))on.P4=1;
+  if(pat==='low|high'||(m.appr!=null&&m.appr>=0&&m.appr<3&&sc==='high'))on.P5=1;
+  if(pat==='low|low')on.P6=1;
+  if(m.appr!=null&&m.appr>=0&&m.appr<3&&!on.P5)on.P8=1;
+  if(bad('cr'))on.P10=1;
+  if(bad('cV')||bad('hV'))on.P17=1;
+  if(pos('cA')==='high'||pos('hA')==='high')on.P18=1;
+  if(vd!==null&&vd>3)on.P19=1;
+  if(mo!==null&&mo>0&&bk!==null&&bk>mo)on.P20=1;
+  if(m.dtd!=null&&m.dtd<30)on.P15=1;
+  if(m.pctRated!=null&&m.ratedTyped&&m.pctRated<70)on.P16=1;
+  if(pos('split')==='low')on.P13=1;
+  if(pos('split')==='high'&&pos('cpt')!=='low')on.P14=1;
+  if(m.wcfm!=null&&m.wcfmTrue&&m.wcfm>0.58)on.P21=1;
+  if(pos('cpt')==='high'&&rh!=null&&rh>60)on.P22=1;
+  const air=!!(on.P1||on.P2||on.P11||on.P12||pos('cpt')==='low');
+  const keys={txv:txv,piston:['PISTON','CAP'].includes($('meter').value),horiz:$('eqType').value==='horiz',rtu:$('eqType').value==='rtu',hp:$('hpump').value==='yes',all:true};
+  const list=CKORDER.filter(k=>on[k]).map(k=>{const P=CK[k],items=P.i.slice();
+    if(k==='P6'&&keys.hp)items.splice(4,0,['Heat pump: reversing valve tests in order - solenoid / O-B wire test, magnet test, then temperatures across the valve','same-type lines more than about 3-5°F apart suggests bypass','RV']);
+    return{key:k,head:P.h,airFirst:air&&['P3','P4','P5','P6'].includes(k),items:items,variants:P.v.filter(v=>keys[v[0]])}});
+  return{stop:false,list:list}}
+function checklistEl(cl){
+  const w=E('div','cklist');
+  w.appendChild(E('p','ckrules','A flag is a clue, not proof. Steady and dry first, airflow before charge, refrigerant only with the superheat + subcooling pattern and good airflow; the maker’s data wins.'));
+  if(cl.stop){w.appendChild(E('p','mut','Readings are not steady yet (or a reading cannot be right): re-check first, then the checklists appear.'));return w}
+  const lnk=id=>{if(!CKSRC[id])return null;const a=document.createElement('a');a.href=CKSRC[id];a.target='_blank';a.rel='noopener noreferrer';a.className='cksrc';a.textContent=id;return a};
+  cl.list.forEach((p,n)=>{const d=document.createElement('details');d.className='ckp';d.dataset.p=p.key;if(n===0)d.open=true;
+    const s=document.createElement('summary');s.textContent=p.head;d.appendChild(s);
+    if(p.airFirst)d.appendChild(E('p','ckair','Fix the airflow first; re-measure superheat and subcooling after.'));
+    const ol=document.createElement('ol');ol.className='ckol';
+    p.items.forEach((it,i)=>{const li=document.createElement('li');if(i>=4)li.hidden=true;li.appendChild(E('span','ckw',it[0]));const cf=E('span','ckc','Confirms it if '+it[1]+'. ');const a=lnk(it[2]);if(a)cf.appendChild(a);li.appendChild(cf);ol.appendChild(li)});
+    d.appendChild(ol);
+    if(p.items.length>4){const b=E('button','ckmore','Show '+(p.items.length-4)+' more');b.type='button';b.onclick=()=>{ol.querySelectorAll('li[hidden]').forEach(li=>{li.hidden=false});b.remove()};d.appendChild(b)}
+    if(p.variants.length){const v=E('div','ckvar');v.appendChild(E('b','','For this equipment: '));p.variants.forEach(x=>{const q=E('div','',x[1]+' ');const a=lnk(x[2]);if(a)q.appendChild(a);v.appendChild(q)});d.appendChild(v)}
+    w.appendChild(d)});
+  return w}
 function buildReport(){
   rMsg('');
   const R=$('rpt');R.textContent='';
@@ -1804,6 +2052,9 @@ function buildReport(){
   const D=diagList(f,c,m);
   if(D.length){const dg=rEl(p1,'div','rgroup');dg.appendChild(E('h2','rh2','Diagnostics'));dg.appendChild(E('p','rsmall','Possible causes the readings point to. They are clues, not proof: your technician confirms them.'));
     D.forEach(d=>{const w=rEl(dg,'div','rdrow '+d.lvl);w.appendChild(E('span','rdot'));const t=rEl(w,'div','ft');t.appendChild(E('b','',d.txt));if(d.n)t.appendChild(E('span','rsmall',' (based on '+d.n+' reading'+(d.n>1?'s':'')+')'))})}
+  {const nCards=p1.querySelectorAll('.rcard').length;if(D.length+nCards>=9)p1.classList.add('dense');if(D.length+nCards>=12)p1.classList.add('dense2')}
+  const RC=recommend(f,c,m),recsOnP1=!!RC.gate||(RC.items.length+RC.info.length<=3&&D.length+RC.items.length+RC.info.length<=5);
+  if(typedAny&&recsOnP1)p1.appendChild(recsEl(RC));
   // ===== page 2: measurement details
   const rg0=readingGroups(f,c);const L={};rg0.forEach(g=>g.items.forEach(x=>{if(x.label)L[x.label]=x}));
   const ok=x=>x&&((x.text!=null&&x.text!=='')||(x.text==null&&x.val!==null&&x.val!==undefined&&isFinite(x.val)));
@@ -1813,25 +2064,26 @@ function buildReport(){
   const optText=id=>{const e=$(id);return e&&e.options[e.selectedIndex]?e.options[e.selectedIndex].textContent:''};
   const outdoor=pick(['Outdoor air temperature','Low side pressure','High side pressure','Low side saturation temperature','High side saturation temperature','Suction line temperature','Liquid line temperature','Discharge line temperature','Superheat','Subcooling','Compression ratio','Condenser temperature over outdoor air',
     IT('Condenser approach',m.appr!=null?m.appr:null,'°F',1,m.expAppr!=null?'expected about '+fmt(m.expAppr,0)+'°F for this system':''),IT('Discharge superheat (for reference)',m.dsh!=null?m.dsh:null,'°F',1,'no published normal range'),
-    'Condenser volts','Condenser amps','Condenser watts (typed)','Condenser power factor','Condenser real power']);
+    'Condenser volts','Condenser amps','Condenser watts (typed)','Condenser power factor','Condenser power']);
   const indoor=pick(['Return air temperature','Return air humidity (RH)','Return air wet bulb','Return air dew point','Return air enthalpy','Supply air temperature','Supply air humidity (RH)','Supply air wet bulb','Supply air dew point','Supply air enthalpy','Temperature split','Enthalpy drop',
     IT('Coil temperature difference (DTD)',m.dtd!=null?m.dtd:null,'°F',1,'normal about 30 to 40°F'),'Airflow','Airflow per ton',IT('Airflow compared with design',m.airDev!=null?m.airDev:null,'%',0,m.design?'design '+Math.round(m.design)+' CFM':''),
     IT('Return static',m.resp!=null?m.resp:null,'in. WC',2),IT('Supply static',m.sesp!=null?m.sesp:null,'in. WC',2),'Total external static pressure',IT('Return share of the static',m.retShare!=null?m.retShare:null,'%',0,'for information'),
     TX('Filter size',m.filter?(m.filter.n>1?m.filter.n+' x ':'')+$('fsize').value.trim()+' in.':'',m.filter?(m.filter.actual?'measured size':'label (nominal) size'):''),IT('Air speed through the filter',m.fpm!=null?m.fpm:null,'ft/min',0,m.filter&&!m.filter.actual?'estimated from the label size':''),
-    'Air handler volts','Air handler amps','Air handler watts (typed)','Air handler power factor','Air handler real power']);
+    'Air handler volts','Air handler amps','Air handler watts (typed)','Air handler power factor','Air handler power']);
   const tons=num($('tons').value);
   const sys=pick([TX('Refrigerant',$('ref').value),TX('Metering device',METERS[$('meter').value]||''),TX('Visit',(TT[$('ttype').value]||TT.service)[0]),TX('Nominal size',tons!==null&&tons>0?tons+' tons':''),
     IT('Rated capacity',m.ratedTyped?m.rated:null,'BTU/h',0,'typed from the rating'),IT('Rated EER',num($('reer').value),'',1),IT('Rated SEER2',num($('rseer').value),'',1,'from the AHRI certificate'),
-    TX('Efficiency band',optText('seer')),TX('Design airflow',optText('dcfm')),TX('Ran 15+ minutes, steady',$('cStable').checked?'Yes':'Not confirmed'),TX('Outdoor coil dry',$('cDry').checked?'Yes':'Not confirmed')]);
+    TX('Efficiency band',optText('seer').split(':')[0]),TX('Design airflow',optText('dcfm')?optText('dcfm').split(':')[0]+' CFM per ton':''),TX('Ran 15+ minutes, steady',$('cStable').checked?'Yes':'Not confirmed'),TX('Outdoor coil dry',$('cDry').checked?'Yes':'Not confirmed')]);
   const splitRg=autoT('split').rg;
   const perf=pick([IT('Nominal capacity',tons!==null&&tons>0?tons*12000:null,'BTU/h',0),IT('Cooling delivered, % of rated at today’s conditions',m.pctRated!=null?m.pctRated:null,'%',0,m.ratedTyped?'compared with the rated capacity':'compared with the nominal size'),
     'Sensible capacity','Latent capacity','Total cooling capacity','Sensible heat ratio',TX('Temperature split target',splitRg&&c.split!=null?fmt(splitRg.lo,1)+' to '+fmt(splitRg.hi,1)+'°F':''),
     IT('Water removed from the air',m.water?m.water.lbh:null,'lb/h',1,m.water?fmt(m.water.galh,2)+' gal/h, '+fmt(m.water.pd,0)+' pints/day':''),
-    IT('Blower watts per CFM',m.wcfm!=null?m.wcfm:null,'W/CFM',2,m.wcfm!=null?(m.wcfmTrue?({I:'efficient blower (0.45 or less)',II:'fair (0.45 to 0.58)',III:'high (over 0.58)'})[RM.wcfmGrade(m.wcfm)]:'estimate (no measured watts)'):''),
+    IT('Blower watts per CFM',m.wcfm!=null?m.wcfm:null,'W/CFM',2,m.wcfm!=null?(m.wcfmTrue?({I:'efficient blower (0.45 or less)',II:'fair (0.45 to 0.58)',III:'high (over 0.58)'})[RM.wcfmGrade(m.wcfm)]:'estimate (power factor assumed 0.95)'):''),
     'Total system watts (typed)','Total system power','Total system power: at most','Efficiency (EER)','Efficiency (EER), estimate','Efficiency (EER): at least','Power per ton of cooling','Power per ton of cooling: at most','Coefficient of performance (COP)','Coefficient of performance (COP): at least']);
+  let p2ref=null;
   const hasT=outdoor.length||indoor.length||perf.length,hasP2=hasT||gaugeCells(c).length||!!aerial;
   if(hasP2){
-    const p2=rEl(R,'section','rpage');p2.dataset.pg='details';rHeader(p2,'Measurement Details');
+    const p2=rEl(R,'section','rpage');p2ref=p2;p2.dataset.pg='details';rHeader(p2,'Measurement Details');p2.dataset.rows=String(Math.max(outdoor.length,indoor.length,sys.length)+Math.ceil(perf.length/2));if(Number(p2.dataset.rows)>=26)p2.classList.add('tall');
     reportGauges(p2,f,c);
     if(hasT)p2.appendChild(E('p','rsmall','Every number measured on this visit that the page could use, and every result worked out from them. The arrows show readings with a target: blue down = too low, red up = too high, green check = just right.'));
     const C3=[['Outdoor measurements',outdoor],['Indoor measurements',indoor],['System info',sys]].filter(x=>x[1].length);
@@ -1841,8 +2093,6 @@ function buildReport(){
     if(C3.length){const al=rEl(p2,'div','r3al');al.style.gridTemplateColumns='repeat('+C3.length+',minmax(0,1fr))';C3.forEach(([t])=>al.appendChild(E('h2','rh2',t)));
       const n=Math.max.apply(null,C3.map(x=>x[1].length));for(let i=0;i<n;i++)C3.forEach(([t,items])=>{const cell=rEl(al,'div','r3cell');if(items[i])rtRow(cell,Object.assign({},items[i],{mean:''}))})}
     if(perf.length){const gb=rEl(p2,'div','rgroup');gb.appendChild(E('h2','rh2','Performance'));const tb=rEl(gb,'div','rtable r2col');perf.forEach(x=>rtRow(tb,Object.assign({},x,{mean:''})))}
-    if(hasT){const G=rEl(p2,'div','rgroup rgloss');G.appendChild(E('h2','rh2','What the terms mean'));const GL=rEl(G,'div','rgl');
-    [['Saturation temperature','the temperature at which the refrigerant boils (low side) or turns back to liquid (high side) at that pressure.'],['Superheat / subcooling','how far the refrigerant is above its boiling point leaving the indoor coil / below its condensing point leaving the outdoor coil.'],['Approach','liquid line temperature minus outdoor air temperature.'],['CTOA','condensing temperature over the outdoor air.'],['DTD','return air temperature minus the indoor coil (low side saturation) temperature.'],['Discharge superheat','discharge line temperature minus the condensing temperature; for reference only.'],['Wet bulb / dew point','what a wet thermometer reads / the temperature where water forms; both show moisture in the air.'],['Enthalpy','the total heat in a pound of air.'],['CFM','cubic feet of air per minute. In. WC: inches of water column, the unit of static pressure.'],['Sensible / latent','cooling that lowers the temperature / cooling that removes moisture.'],['EER','cooling per watt of electricity; COP is the same idea without units. Power factor: how much of volts x amps is real power.']].forEach(([k,t])=>{const q=rEl(GL,'p','rsmall');q.appendChild(E('b','',k+': '));q.appendChild(document.createTextNode(t))})}
     if(aerial){const ph=rEl(p2,'div','rphoto');const wrap=rEl(ph,'div','rphwrap');const img=E('img','rphimg');img.alt='Aerial photo of the job location';img.src=aerial.url;img.onerror=()=>{if(!aerial||img.getAttribute('src')!==aerial.url)return;rMsg('The aerial photo could not be loaded. Check your signal and try again.');ph.remove();aerial=null;locUi()};wrap.appendChild(img);wrap.appendChild(E('div','rpin'));const needOk=aerial.src!=='gps',okd=$('locOk').checked;if(needOk&&!okd){ph.classList.add('rnoprint');ph.appendChild(E('div','rsmall rnoprint','NOT ON THE PRINTED REPORT YET: tick "I checked: the red dot is on the right house" above to include this picture.'))}const how=(needOk&&okd?'Checked by the technician. ':'')+(aerial.src==='gps'?'Aerial view centered on where the technician was standing (phone location, accurate to about '+Math.round(aerial.acc)+' m).':aerial.src==='hcp'?'Aerial view of the job address from Housecall Pro, which can be off by a house or more.':aerial.src==='address'?'Aerial view found from the typed address, which can be off by a house or more.':'Aerial view positioned by the technician.');ph.appendChild(E('div','rsmall',how+' Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community.'))}
   }
   // ===== page 3: system diagram
@@ -1851,6 +2101,7 @@ function buildReport(){
     p3.appendChild(diagramEl(f,c,m,D))}
   // ===== page 4: equipment and work performed
   const p4=rEl(R,'section','rpage');p4.dataset.pg='work';rHeader(p4,'Equipment and Work Performed');
+  if(typedAny&&!recsOnP1)p4.appendChild(recsEl(RC));
   const EQT={up:'Split system, upflow air handler',horiz:'Split system, horizontal air handler',rtu:'Rooftop package unit'};
   const eq=[['Equipment type',(EQT[$('eqType').value]||'')+($('hpump').value==='yes'?' (heat pump)':$('hpump').value==='no'?' (cooling only)':'')],['Outdoor unit',eqText('Out')],['Air handler',eqText('Ah')],['Visit type',(TT[$('ttype').value]||TT.service)[0]],['Size',tons!==null&&tons>0?tons+' tons':''],['Refrigerant',$('ref').value],['Metering device',METERS[$('meter').value]||''],['Efficiency band',optText('seer')],['Design airflow',optText('dcfm')],['Stability',($('cStable').checked?'ran 15+ minutes, steady':'running time not confirmed')+'; '+($('cDry').checked?'outdoor coil dry':'outdoor coil dryness not confirmed')]].filter(x=>x[1]);
   const eg=rEl(p4,'div','rgroup');eg.appendChild(E('h2','rh2','Equipment and system profile'));const et=rEl(eg,'div','rtable r2col');eq.forEach(([k,v])=>{const r=rEl(et,'div','rrow');r.appendChild(E('span','rk',k));r.appendChild(E('span','rv',v))});
@@ -1862,12 +2113,14 @@ function buildReport(){
     ticked.forEach(x=>{if(x.dataset.wp!==last){last=x.dataset.wp;wg.appendChild(E('div','rwph',last))}const r=rEl(wg,'div','rwpi');r.appendChild(E('span','arr ok','✓'));let t=x.parentNode.querySelector('span').textContent;if(x.id==='wpRef'&&$('wpRefAmt').value.trim())t+=': '+$('wpRefAmt').value.trim();r.appendChild(E('span','',t))})}
   const notes=$('recNotes').value.trim();
   if(notes){p4.appendChild(E('h2','rh2','Technician notes and recommendations'));p4.appendChild(E('p','rnotes',notes))}
+    if(hasT){const gp=(p2ref&&Number(p2ref.dataset.rows)>=26)?p2ref:p4;const G=rEl(gp,'div','rgroup rgloss');G.appendChild(E('h2','rh2','What the terms mean'));const GL=rEl(G,'div','rgl');
+    [['Saturation temperature','the temperature at which the refrigerant boils (low side) or turns back to liquid (high side) at that pressure.'],['Superheat / subcooling','how far the refrigerant is above its boiling point leaving the indoor coil / below its condensing point leaving the outdoor coil.'],['Approach','liquid line temperature minus outdoor air temperature.'],['CTOA','condensing temperature over the outdoor air.'],['DTD','return air temperature minus the indoor coil (low side saturation) temperature.'],['Discharge superheat','discharge line temperature minus the condensing temperature; for reference only.'],['Wet bulb / dew point','what a wet thermometer reads / the temperature where water forms; both show moisture in the air.'],['Enthalpy','the total heat in a pound of air.'],['CFM','cubic feet of air per minute. In. WC: inches of water column, the unit of static pressure.'],['Sensible / latent','cooling that lowers the temperature / cooling that removes moisture.'],['EER','cooling per watt of electricity; COP is the same idea without units. Power factor: how much of volts x amps is real power.']].forEach(([k,t])=>{const q=rEl(GL,'p','rsmall');q.appendChild(E('b','',k+': '));q.appendChild(document.createTextNode(t))})}
   p4.appendChild(E('h2','rh2','How to read the flags'));
   {const q=rEl(p4,'p','rsmall');[['Black flag','could lead to system or compressor failure if left unresolved; act as soon as possible. '],['Caution','the system may not have been steady yet, or the outdoor coil may still have been wet; we may need to re-check. '],['Red flag','well outside the target range, or several small problems at once. '],['Yellow flag','a little outside the target range. '],['Green check','inside the target range set for your system.']].forEach(x=>{q.appendChild(E('b','',x[0]+': '));q.appendChild(document.createTextNode(x[1]))})}
   p4.appendChild(E('h2','rh2','How the System Score is worked out'));
   p4.appendChild(E('p','rsmall','Our own method, not any equipment maker’s. Ten checks with weights: refrigerant charge 3, airflow compared with design 3, coil temperature difference 2, total static 2, cooling delivered 2, and 1 each for condenser approach, blower watts per CFM, filter air speed, volts and amps. In range = full points, borderline = half, out of range = none. Checks that were not measured are left out. Score = weighted average out of 100. A 90 to 100, B 80 to 89, C 70 to 79, D 60 to 69, F below 60. No grade with fewer than 4 checks. A safety item (discharge line too hot, coil below freezing, breaker larger than the nameplate allows) holds the grade at C or lower.'+(m.items.some(x=>x.pts!=null)?' This visit: '+m.items.filter(x=>x.pts!=null).map(x=>x.name.toLowerCase()+' '+(x.pts===1?'full':x.pts===0.5?'half':'none')).join(', ')+'.':'')));
   p4.appendChild(E('h2','rh2','About this report'));
-  p4.appendChild(E('p','rsmall','The target ranges come from your system’s profile (type of metering device, efficiency band, design airflow, and the nameplate static limit when known) and the conditions during the visit, using published field rules. Some values are standard defaults, and the margins around them are our own: they are not the equipment maker’s figures. Capacity and efficiency numbers are field estimates and are only as accurate as the airflow, humidity and electrical readings behind them. Flags are warning signs, not proof of a fault: your technician uses them with training and judgment to decide what to repair. This report was prepared by your service technician.'));
+  p4.appendChild(E('p','rsmall','The target ranges come from your system’s profile (type of metering device, efficiency band, design airflow, and the nameplate static limit when known) and the conditions during the visit, using published field rules. Some values are standard defaults, and the margins around them are our own: they are not the equipment maker’s figures. Capacity and efficiency numbers are field estimates and are only as accurate as the airflow, humidity and electrical readings behind them. Flags are warning signs, not proof of a fault: your technician uses them with training and judgment to decide what to repair. This report was prepared by your service technician. Recommended next steps follow HVAC School guidance: none while readings are preliminary, refrigerant only from the superheat and subcooling pattern, airflow before charge, nothing already done today, never from age alone. Our own cut-offs: return side over half of the static, return humidity over 60%, delivered cooling under 70% (65% for repair-or-replace) of rated.'));
   const ft=rEl(p4,'div','rfoot');ft.appendChild(E('b','',$('coName').value.trim()||'Dade Super Cool Air Conditioning'));const fl=[$('coPhone').value.trim(),$('coEmail').value.trim(),$('coWeb').value.trim(),$('coLic').value.trim()?'License '+$('coLic').value.trim():''].filter(Boolean).join('  ·  ');if(fl)ft.appendChild(E('div','',fl));
 }
 $('reportBtn').onclick=()=>{buildReport();$('reportView').hidden=false;document.body.classList.add('rv');$('reportView').scrollTop=0;stepStrip('Report')};
@@ -1930,7 +2183,7 @@ $('rptPhoto').onclick=()=>{
 $('locAddr').addEventListener('input',()=>{locEdited=true});
 $('locOk').addEventListener('change',()=>{if(aerial)buildReport()});
 $('reportBtn').addEventListener('click',()=>{if(!locEdited)$('locAddr').value=$('custAddr').value.trim();locUi()});
-meterHelper($('meterHelpG'));
+meterHelper($('meterHelpT'));
 renderTools();
 window.__ready=true;updateFlagBtns();
 // ---- "Show me" pictures: what each reading is and where to measure it ----
@@ -1954,7 +2207,7 @@ const HELP={
  cpf:['cpf','Condenser power factor','Use a meter that reads power factor: probes on the two power screws AND the clamp around ONE wire. Type the power factor the meter shows (between 0 and 1).'+SAFE],
  cw:['ca','Condenser watts (if your meter shows watts)','Can your meter show watts? Type it. Use a clamp meter that reads watts (W): probes on the two power screws and the clamp around ONE incoming wire. This is the real power the outdoor unit uses.'+SAFE],
  hw:['ha','Air handler watts (if your meter shows watts)','Can your meter show watts? Type it. Same as the outdoor unit: probes on the two power screws in the air handler panel and the clamp around ONE wire.'+SAFE],
- twt:['ca','Total system watts','Best answer: a watt meter on both units, or the whole-house meter helper on this page with every other load switched off. Type the total watts for the outdoor unit and the air handler together.'],
+ twt:['ca','Total system watts','Optional. Only if a watt meter read both units together: type the total watts for the outdoor unit and the air handler. Otherwise leave it blank; the page works out the watts from volts and amps.'],
  hv:['hv','Air handler volts','With the power on, touch the red and black probes to the two power screws in the air handler panel. Keep your hands out of the panel: only the probe tips touch the screws.'],
  ha:['ha','Air handler amps','Close the clamp around ONE single wire going to the blower motor, not the whole bundle.'+SAFE],
  hpf:['hpf','Air handler power factor','Use a meter that reads power factor: probes on the two power screws AND the clamp around ONE wire. Type the power factor the meter shows (between 0 and 1).'+SAFE]};
@@ -2135,7 +2388,7 @@ function wipeCustomerData(){
   try{localStorage.removeItem('dsc_job')}catch(e){}
   try{$('resume').hidden=true}catch(e){}
   ['hcpNum','jobName','custName','custAddr','callReason','locAddr'].forEach(id=>{const e=$(id);if(e&&e.value){e.value='';try{e.dispatchEvent(new Event('input',{bubbles:true}))}catch(x){}}});
-  try{$('hblow').value='';$('hest').checked=false;$('twsrc').value='';draw3()}catch(e){}
+  try{$('twsrc').value='';draw3()}catch(e){}
   try{delete $('hcpNum').dataset.filled}catch(e){}}
 function signOut(msg){
   try{tcClear()}catch(e){}
@@ -2286,7 +2539,7 @@ function coachBody(name,box){
     const b=mkEl('button','btn sm','Next: take the readings');b.type='button';b.onclick=()=>showTab('Grid');box.appendChild(b)}
   else if(name==='Grid'){
     box.appendChild(mkEl('p','mut','Take them in this order. Tap a line to see where it goes. Skip any you did not measure.'));
-    const order=[['pl','Low side pressure (blue gauge)'],['ph','High side pressure (red gauge)'],['ts','Suction line temperature (big pipe)'],['tl','Liquid line temperature (small pipe)'],['td','Discharge line temperature'],['oat','Outdoor air temperature'],['rdb','Return air temperature'],['sdb','Supply air temperature'],['rhv','Return humidity'],['shv','Supply humidity'],['cfm','Airflow, if you have a flow hood'],['tesp','Static pressure, if you have a meter'],['cv','Condenser volts'],['ca','Condenser amps'],['cw','Condenser watts, if your meter shows watts'],['cpf','Condenser power factor, if your meter shows it'],['twt','Total system watts, if you have them']];
+    const order=[['pl','Low side pressure (blue gauge)'],['ph','High side pressure (red gauge)'],['ts','Suction line temperature (big pipe)'],['tl','Liquid line temperature (small pipe)'],['td','Discharge line temperature'],['oat','Outdoor air temperature'],['rdb','Return air temperature'],['sdb','Supply air temperature'],['rhv','Return humidity'],['shv','Supply humidity'],['cfm','Airflow, if you have a flow hood'],['tesp','Static pressure, if you have a meter'],['cv','Condenser volts'],['ca','Condenser amps'],['cw','Condenser watts (optional)'],['hv','Air handler volts'],['ha','Air handler amps'],['hw','Air handler watts (optional)']];
     const u=mkEl('ul','cl cshow');order.forEach(([id,t])=>{if(!HELP[id])return;const li=mkEl('li','cstep');const b=mkEl('button','cshowbtn','▶ '+t);b.type='button';b.onclick=()=>showHelp(id);li.appendChild(b);li.appendChild(coachField(id,t));u.appendChild(li)});box.appendChild(u);
     box.appendChild(mkEl('b','csub','What a good number looks like'));
     cList(box,[
@@ -2296,8 +2549,7 @@ function coachBody(name,box){
       ['Condenser over outdoor air:','the page picks 30, 25, 20 or 15°F from the efficiency band you choose (plus or minus 5°F). Higher efficiency means a smaller number.'],
       ['Temperature split (return minus supply):','about 16 to 22°F is typical (HVAC School), and wetter air gives a smaller split. The page works out your range from the return air readings, so use the range it shows.'],
       ['Volts:','within 10% of the nameplate. Amps: at or under the rated amps is green, up to 10% over is yellow, more than that is red.'],
-      ['Power (watts), three ways:','Can your meter show watts? Type it. Can it show power factor? Type it (0.3 to 1.0). Neither? The page still gives a safe floor: it divides the cooling by volts times amps, so the real efficiency is that number or better. Never use the nameplate amps as running amps.']]);
-    meterHelper(box);
+      ['Electrical:','type volts and amps for each unit; if your meter shows watts, type that too (optional). The page works out watts, power factor and efficiency for you.']]);
     {const eb=mkEl('button','btn sm ghost','Open the electrical tools (voltage drop, capacitor, breaker)');eb.type='button';eb.onclick=()=>{showTab('Tools');setTimeout(()=>{try{$('elecTools').scrollIntoView()}catch(e){}},50)};box.appendChild(eb)}
     const b=mkEl('button','btn sm','Next: see the results');b.type='button';b.onclick=()=>showTab('Gauges');box.appendChild(b)}
   else if(name==='Gauges'){
@@ -2418,11 +2670,11 @@ async function makePdf(){
       host.textContent='';const cl=srcPages[i].cloneNode(true);host.appendChild(cl);
       await new Promise(r=>setTimeout(r,30));
       for(const sv of [...cl.querySelectorAll('.rdiag svg')])await svgToImg(sv);
-      const top0=cl.getBoundingClientRect().top,cut0=[...cl.querySelectorAll('.rgroup,.rcard,.rtr,.rfind,.rgauges,.rh2,.rdrow,.rrow,p,.r3cell')].filter(e=>{const p=e.previousElementSibling;return p&&!/^(H1|H2)$/.test(p.tagName)&&!(p.tagName==='P'&&/rsmall/.test(p.className))}).map(e=>e.getBoundingClientRect().top-top0);
+      const top0=cl.getBoundingClientRect().top,cut0=[...cl.querySelectorAll('.rgroup,.rcard,.rtr,.rfind,.rgauges,.rh2,.rdrow,.rrow,p,.r3cell')].filter(e=>!e.closest('.r2col,.rvc')).filter(e=>{const p=e.previousElementSibling;return p&&!/^(H1|H2)$/.test(p.tagName)&&!(p.tagName==='P'&&/rsmall/.test(p.className))}).map(e=>e.getBoundingClientRect().top-top0);
       // a cut is only allowed where it does not go through any row, card or picture (rows sit side by side in the 3-column tables)
-      const blocks=[...cl.querySelectorAll('.rcard,.rtr,.rfind,.rgauges,.rdrow,.rrow,.rdiag,.rphoto,.rverdict,.rscore,p,h2')].map(e=>{const r=e.getBoundingClientRect();return[r.top-top0,r.bottom-top0]});
+      const blocks=[...cl.querySelectorAll('.rcard,.rtr,.rfind,.rgauges,.rdrow,.rrow,.rdiag,.rphoto,.rverdict,.rscore,p,h2,.r2col,.rrec,.rvc')].map(e=>{const r=e.getBoundingClientRect();return[r.top-top0,r.bottom-top0]});
       const inside=y=>blocks.some(([a,b])=>y>a+0.5&&y<b-0.5);
-      const ends=[...cl.querySelectorAll('.rcard,.rtr,.rfind,.rdrow,.rrow,.r3cell')].map(e=>e.getBoundingClientRect().bottom-top0+1);
+      const ends=[...cl.querySelectorAll('.rcard,.rtr,.rfind,.rdrow,.rrow,.r3cell,.rrec')].filter(e=>!e.closest('.r2col,.rvc')).map(e=>e.getBoundingClientRect().bottom-top0+1);
       const cut=cut0.concat(ends).filter(y=>!inside(y));
       const cv0=await window.html2canvas(cl,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,scrollX:0,scrollY:0,windowWidth:760});
       cv0.__cuts=cut.map(y=>Math.round(y*2)).filter(y=>y>0);const h1=cl.querySelector('.rh1');cv0.__title=h1?h1.textContent:'';canv.push(cv0)}}
