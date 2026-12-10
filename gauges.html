@@ -895,8 +895,8 @@ const SHCHART=['9 12 14 17 20 23 26 29 32 35 37 40 42 45','7 10 12 15 18 21 24 2
 // bilinear between cells, never extrapolates; x:true when a cell the answer would lean on is an X
 function shChart(oat,wb){const e=1e-6;if(oat<55-e||oat>120+e)return{t:null,out:'oat'};if(wb<50-e||wb>76+e)return{t:null,out:'wb'};
   const x=(oat-55)/5,y=(wb-50)/2,i=Math.max(0,Math.min(12,Math.floor(x))),j=Math.max(0,Math.min(12,Math.floor(y))),fx=x-i,fy=y-j;let t=0;
-  // at an X there is no target, but a superheat above every number around it (3°F margin) is still high; 5 when there is no number around
-  const lim=()=>(Math.max(SHCHART[i][j],SHCHART[i][j+1],SHCHART[i+1][j],SHCHART[i+1][j+1])||5)+3;
+  // at an X there is no target, but a superheat above every number around it (3°F margin) is still high; owner 2026-12-10: never call 12 or under high
+  const lim=()=>Math.max(Math.max(SHCHART[i][j],SHCHART[i][j+1],SHCHART[i+1][j],SHCHART[i+1][j+1])+3,12);
   for(let a=0;a<2;a++)for(let b=0;b<2;b++){const w=(a?fx:1-fx)*(b?fy:1-fy);if(w<e)continue;const v=SHCHART[i+a][j+b];if(!v)return{t:null,x:true,lim:lim()};t+=w*v}
   return{t:t}}
 function autoT(k){
