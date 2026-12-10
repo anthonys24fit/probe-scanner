@@ -1791,7 +1791,7 @@ function diagList(f,c,m){
   const sh=pos('sh'),sc=pos('sc');let pat=false;
   if(sh&&sc&&sh.pos!=='in'&&sc.pos!=='in'){pat=true;const lv=(sh.level==='red'||sc.level==='red')?'red':'yellow';
     add(lv,({'high|low':'May be low on refrigerant','high|high':'Possible restriction in the liquid line or metering device','low|high':'May be overcharged with refrigerant','low|low':'Metering device feeding too much, or a weak compressor'})[sh.pos+'|'+sc.pos],4,'sh',sh.pos,({'high|low':'P3','high|high':'P4','low|high':'P5','low|low':'P6'})[sh.pos+'|'+sc.pos])}
-  if(!pat&&lowRefPat(f)){pat=true;add(sh.level==='red'?'red':'yellow','May be low on refrigerant',4,'sh','high','P3')}
+  if(!pat&&lowRefPat(f)){pat=true;add(sh.level==='red'?'red':'yellow','May be low on refrigerant'+(blockPoss(f,c)?', or a blockage':''),4,'sh','high','P3')}
   const np=notPumping();if(np)add('red','The system is not pumping: compressor and system diagnosis needed',2,'diag');
   if(!np&&c.lowSat!=null&&isFinite(c.lowSat)&&c.lowSat<32)add('red','Indoor coil may freeze (the coil is colder than 32°F)',1,'freeze','low','P2');
   if(!np&&m.dtd!=null){if(m.dtd>40)add(m.dtd>45?'red':'yellow',pos('cpt')&&pos('cpt').pos==='low'?'Low airflow across the indoor coil (the coil is much colder than the return air)':'The indoor coil is much colder than the return air',2,'dtd','high','P1');else if(m.dtd<30)add(m.dtd<25?'red':'yellow','Low load on the indoor coil, or warm air leaking into the return',2,'dtd','low','P15')}
@@ -1856,7 +1856,7 @@ function diagramEl(f,c,m,D){
   g+=gauge(160,296,'#d32f2f','HIGH',(okP(ph)?fx(ph,0):'—')+' psig','sat '+fx(c.highSat,1)+'°F','ph','hsat');
   // indoor: LOW saturation temperature dead centre of the A-coil
   g+=box(187,492,96,54,'#1e5fd6',[['LOW SAT','','11.5'],['sat. '+fx(c.lowSat,1)+'°F','lsat_c',13],['from pressure','',11.5]],{center:true,op:0.95});
-  g+=box(8,408,126,62,'#4d5663',[['BLOWER'],...(cfm!=null&&cfm>0?[[Math.round(cfm)+' CFM','cfm']]:[]),...(c.cpt!=null?[[Math.round(c.cpt)+' CFM per ton','cpt',11.5]]:[])]);
+  g+=box(8,408,126,62,'#4d5663',[['BLOWER'],...(cfm!=null&&cfm>0?[[Math.round(cfm)+' CFM','cfm']]:[]),...(c.cpt!=null?[[Math.round(c.cpt)+' CFM per ton','cpt',11.5]]:[]),...(!(cfm!=null&&cfm>0)&&c.cpt==null?[['not measured','',11.5]]:[])]);
   g+='<rect x="334" y="402" width="106" height="34" rx="6" fill="#fff" stroke="#ef7d00" stroke-width="2"/>'+txt(387,416,'Heat strips',{fs:11.5,a:'middle',c:'#b2531c'})+txt(387,430,'(if fitted)',{fs:11.5,a:'middle',c:'#b2531c'});
   g+=box(8,478,126,46,'#1e5fd6',[['COIL DTD'],[fx(m.dtd,1)+'°F','dtd']]);
   // supply grille (cold air out) and return grille (warm air in)
@@ -1866,7 +1866,7 @@ function diagramEl(f,c,m,D){
   g+=box(146,610,184,28,'#4d5663',[['FILTER  ·  '+(m.fpm!=null?Math.round(m.fpm)+' ft/min':'—'),'fpm']],{center:true});
   g+=grille(14,690,'#ef7d00')+ah(26,728,'u','#ef7d00')+ah(56,728,'u','#ef7d00')+ah(86,728,'u','#ef7d00')+'<path d="M26 733 v14 M56 733 v14 M86 733 v14" stroke="#ef7d00" stroke-width="2.5"/>';
   g+='<path d="M100 705 H 128 V 630 H 142" fill="none" stroke="#ef7d00" stroke-width="3"/>'+ah(142,630,'r','#ef7d00');
-  g+=box(8,756,150,74,'#b2531c',[['RETURN GRILLE'],[fx(rdb!==null&&rdb>=-4&&rdb<=140?rdb:null,1)+'°F DB','rdb'],[R?'RH '+fmt(R.rh,0)+'%':'RH —','rrh',11.5],[R?'WB '+fmt(R.wb,1)+'°F':'WB —','rwb',11.5]]);
+  g+=box(8,756,150,74,'#b2531c',[['RETURN GRILLE'],[fx(rdb!==null&&rdb>=-4&&rdb<=140?rdb:null,1)+'°F DB','rdb'],...(R?[['RH '+fmt(R.rh,0)+'%','rrh',11.5],['WB '+fmt(R.wb,1)+'°F','rwb',11.5]]:[])]);
   g+=air(310,598,'u','#ef7d00')+air(310,552,'u','#ef7d00')+air(310,488,'u','#4f8fe0')+air(310,440,'u','#4f8fe0')+'<path d="M312 420 H 330" stroke="#4f8fe0" stroke-width="3"/>'+ah(331,420,'r','#4f8fe0')+air(387,446,'d','#4f8fe0');
   if(m.water)g+=txt(213,792,'Water removed',{fs:11.5,a:'middle',c:'#0b5cad'})+txt(213,808,fmt(m.water.galh,2)+' gal/h',{fs:11.5,a:'middle',k:'water',c:'#0b5cad'});
   // total external static: the owner's test-port picture for this equipment type
@@ -1881,6 +1881,9 @@ function diagramEl(f,c,m,D){
 // a fixed metering device (piston, capillary) has no subcooling target: high superheat alone is its low-refrigerant pattern.
 function lowRefPat(f){const p=k=>{const r=f.rows.find(y=>y.k===k&&y.e);return r?r.e.pos:null};
   return p('sh')==='high'&&(p('sc')==='low'||(['PISTON','CAP'].includes($('meter').value)&&!p('sc')))}
+// fixed metering device with high superheat AND a lot of subcooling: a blockage is possible too. 18°F is the builder's pick (owner to confirm).
+function blockPoss(f,c){return lowRefPat(f)&&['PISTON','CAP'].includes($('meter').value)&&!f.rows.some(r=>r.k==='sc'&&r.e)&&c.sc!=null&&c.sc>18}
+const lowSay=(f,c)=>blockPoss(f,c)?'may be low, or something may be blocking its flow':'may be low';
 // "good airflow" is judged from airflow per ton and static only; a small filter is its own item (owner, 2026-12-09)
 function lowChargeAirOk(f,m){const p=k=>{const r=f.rows.find(y=>y.k===k&&y.e);return r?r.e.pos:null};
   return lowRefPat(f)&&!!p('cpt')&&p('cpt')!=='low'&&p('tesp')!=='high'}
@@ -1911,6 +1914,7 @@ function recommend(f,c,m){
   const sh=pos('sh'),sc=pos('sc'),pat=sh&&sc&&sh!=='in'&&sc!=='in'?sh+'|'+sc:'';
   const shL=lvl('sh'),scL=lvl('sc');const patRed=shL==='red'||scL==='red';
   const lowPat=lowRefPat(f),lowWhy=pat==='high|low'?'high superheat with low subcooling':'high superheat (the charge check on a fixed metering device)';
+  if(blockPoss(f,c))note('High superheat with high subcooling ('+f1(c.sc)+'°F) on a fixed metering device: a restriction or blockage is possible. Check the filter-drier, liquid line and metering device before adding refrigerant.');
   const td=num($('td').value),dl=num($('blkDL').value),dlim=dl!==null&&dl>0?dl:225;
   const older=['30','25'].includes(val('seer'));
   const lowSat=c.lowSat!=null&&isFinite(c.lowSat)?c.lowSat:null;
@@ -2197,11 +2201,11 @@ function custSaw(x,f,c,m,R){
     case'return':return'the fan is straining to pull air back into the system.';
     case'cond':return'the outdoor unit is running hotter than it should for today’s outdoor air.';
     case'cap':return'the capacitor tested outside the rating printed on it.';
-    case'leak':return pos('sh')==='high'&&pos('sc')==='low'?'the two refrigerant readings together show the refrigerant may be low.':lowRefPat(f)?'the refrigerant reading at the indoor coil shows the refrigerant may be low.':'refrigerant was added today.';
+    case'leak':return pos('sh')==='high'&&pos('sc')==='low'?'the two refrigerant readings together show the refrigerant may be low.':lowRefPat(f)?'the refrigerant reading at the indoor coil shows the refrigerant '+lowSay(f,c)+'.':'refrigerant was added today.';
     case'diag':{if(notPumping())return'the pressures on the two sides are much closer together than a running system should show.';const s=c.split;return s>0?'the air from the vents is only '+v(s,1)+'°F cooler than the air going into the system.':'the air from the vents is not cooler than the air going into the system.'}
     case'chargechk':return'the amount of refrigerant reads above its healthy range, which can mean too much refrigerant or a blockage.';
     case'hotcheck':return x.why+', and the outdoor unit still reads hotter than it should for today’s outdoor air.';
-    case'recheck':return lowChargeAirOk(f,m)?(pos('sc')==='low'?'the two refrigerant readings together show the refrigerant may be low.':'the refrigerant reading at the indoor coil shows the refrigerant may be low.'):pos('cpt')==='in'&&pos('tesp')!=='high'?'the refrigerant readings looked off.':'the refrigerant readings looked off, and the airflow has to be right before the refrigerant is judged.';
+    case'recheck':return lowChargeAirOk(f,m)?(pos('sc')==='low'?'the two refrigerant readings together show the refrigerant may be low.':'the refrigerant reading at the indoor coil shows the refrigerant '+lowSay(f,c)+'.'):pos('cpt')==='in'&&pos('tesp')!=='high'?'the refrigerant readings looked off.':'the refrigerant readings looked off, and the airflow has to be right before the refrigerant is judged.';
     case'urgent':{const dl=num($('blkDL').value),lim=dl!==null&&dl>0?dl:225;const why=$('blkReason').value.trim();if(td!==null&&td>lim&&!(R&&R.gate))return'the hot pipe leaving the outdoor motor measured '+v(td)+'°F (our limit is '+lim+'°F).';return why?'your technician marked this urgent: '+plainC(why).replace(/\.+$/,'')+'.':'a reading reached an urgent level.'}
     case'ductleak':return/colder/.test(x.why)?'the indoor coil is only '+v(m.dtd,1)+'°F colder than the air going into it (about 30 to 40 is normal).':'the system delivered less cooling than it is rated for.';
     case'humspeed':case'dehum':return rh!=null?'the air inside measured '+v(rh)+'% humidity (about 50% is comfortable).':'';
@@ -2244,11 +2248,11 @@ function custStory(f,c,m,R){
   const sp=pos('split'),freeze=c.lowSat!=null&&c.lowSat<32;
   let cause='';
   if(f.bl.length)cause=tech&&f.bl.length===1?'Your technician marked an urgent problem: '+plainC(tech).replace(/\.+$/,'')+'.':'A reading reached an urgent level and needs attention.';
-  else if(freeze)cause=lowRef&&lowChargeAirOk(f,m)?'The indoor coil is cold enough to freeze, and the refrigerant may be low.':'The indoor coil is cold enough to freeze, which blocks the air.'+(lowRef?' The refrigerant may also be low.':'');
+  else if(freeze)cause=lowRef&&lowChargeAirOk(f,m)?'The indoor coil is cold enough to freeze, and the refrigerant '+lowSay(f,c)+'.':'The indoor coil is cold enough to freeze, which blocks the air.'+(lowRef?' The refrigerant '+(blockPoss(f,c)?'may also be low, or something may be blocking its flow':'may also be low')+'.':'');
   else if(sp!=='in'){
     if(pos('cpt')==='low')cause='Not enough air is moving through your system.';
     else if(sp==='high'&&pos('cpt')===null)cause=custSay('split','high',f);
-    else if(lowRef)cause='The readings show the refrigerant may be low.';
+    else if(lowRef)cause='The readings show the refrigerant '+lowSay(f,c)+'.';
     else if(pos('tesp')==='high')cause='Air is having trouble getting through the filter or ducts.';
     else if(pos('ctoa')==='high'&&!(pos('sh')==='high'||pos('sc')==='high'))cause='The outdoor unit is having trouble getting rid of heat.';
     else if(sp==='low')cause='The air is not being cooled as much as it should be.'}
@@ -2258,7 +2262,7 @@ function custStory(f,c,m,R){
   else if(f.caution&&!f.bl.length&&!np){label='How it is cooling';why='We cannot say yet: today’s readings are only a first look.'}
   else if(!cause){label='How it is cooling';
     const base=sp==='in'?'Your system is cooling the air normally today':sp?'Your system is cooling the air':'';
-    if(lowRef){label='What needs attention';why=(base?base+', but the':'The')+' readings show the refrigerant may be low.'}
+    if(lowRef){label='What needs attention';why=(base?base+', but the':'The')+' readings show the refrigerant '+lowSay(f,c)+'.'}
     else if(F.flagged)why=(base?base+', but some':'Some')+' readings need attention.';
     else if(sp==='in'&&!F.missing.length&&f.top==='green')why='Your system is cooling well.';
     else why=base?base+'. '+(miss||'We could not check everything.'):'We cannot say yet. '+(miss||'We could not check everything.')}
