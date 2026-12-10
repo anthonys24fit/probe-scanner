@@ -570,7 +570,7 @@ input,select,textarea{scroll-margin-top:64px}
 <details class="fold" id="fCo"><summary>Company details for the report</summary><div class="card">
 <p class="mut">Filled in from your website. Change anything that is wrong.</p>
 <label for="coName">Company name</label><input id="coName" autocomplete="off" value="Dade Super Cool Air Conditioning">
-<div class="pin"><div><label for="coPhone">Phone</label><input id="coPhone" autocomplete="off" value="786-558-2184"></div><div><label for="coLic">License</label><input id="coLic" autocomplete="off" value="CAC1819118"></div></div>
+<div class="pin"><div><label for="coPhone">Phone</label><input id="coPhone" autocomplete="off" value="305-233-3915"></div><div><label for="coLic">License</label><input id="coLic" autocomplete="off" value="CAC1819118"></div></div>
 <label for="coEmail">Email</label><input id="coEmail" autocomplete="off" value="Sales@dadesupercoolac.com">
 <label for="coWeb">Website</label><input id="coWeb" autocomplete="off" value="dadesupercool.com">
 </div></details>
@@ -2641,7 +2641,7 @@ function applySaved(j){
   restoring=true;
   try{const els=SAVE_IDS();
     els.filter(el=>el.tagName==='SELECT').forEach(el=>{if(el.id in j.v&&[...el.options].some(o=>o.value===String(j.v[el.id]))){el.value=j.v[el.id];el.dispatchEvent(new Event('change',{bubbles:true}))}});
-    els.filter(el=>el.tagName!=='SELECT').forEach(el=>{if(!(el.id in j.v))return;if(el.type==='checkbox'){el.checked=j.v[el.id]===true}else if(typeof j.v[el.id]==='string'&&el.id!=='jobDate'&&el.id!=='techName'){el.value=j.v[el.id]}el.dispatchEvent(new Event('input',{bubbles:true}));if(j.v._tap&&typeof j.v._tap[el.id]==='string'&&el.value){el.dataset.tap=el.value;el.dataset.tapJob=j.v._tap[el.id]}});
+    els.filter(el=>el.tagName!=='SELECT').forEach(el=>{if(!(el.id in j.v))return;if(el.id==='coPhone'&&j.v[el.id]==='786-558-2184')return;/* old number in a saved job: keep the current one */if(el.type==='checkbox'){el.checked=j.v[el.id]===true}else if(typeof j.v[el.id]==='string'&&el.id!=='jobDate'&&el.id!=='techName'){el.value=j.v[el.id]}el.dispatchEvent(new Event('input',{bubbles:true}));if(j.v._tap&&typeof j.v._tap[el.id]==='string'&&el.value){el.dataset.tap=el.value;el.dataset.tapJob=j.v._tap[el.id]}});
     hjob();onTtype();gridProg();if(/^\d{1,12}$/.test($('hcpNum').value.trim()))$('hcpNum').dataset.filled=$('hcpNum').value.trim()}catch(e){}
   restoring=false}
 function offerResume(onNew){
