@@ -121,5 +121,5 @@ $('save').onclick=async()=>{$('pin').blur();
   if(j.ok&&!j.duplicate)TEST_ID=uid();m.textContent=j.ok&&j.duplicate?'Already saved earlier (row '+j.row+'). Edits since then were NOT saved. Tap New job to save as a new test.':j.ok?'Saved (row '+j.row+').':'NOT saved: '+(j.error||'unknown');
  }catch(e){m.textContent='NOT confirmed. Check the Sheet before retyping.'}
  $('save').disabled=false};
-$('clear').onclick=()=>{TEST_ID=uid();document.querySelectorAll('input').forEach(i=>i.value='');document.querySelectorAll('select').forEach(s=>s.selectedIndex=0);calc()};
+let armT=0;$('clear').onclick=()=>{const b=$('clear');if(!b.dataset.armed){b.dataset.armed='1';b.dataset.txt=b.textContent;b.textContent='Tap again to clear everything';armT=setTimeout(()=>{delete b.dataset.armed;b.textContent=b.dataset.txt},4000);return}clearTimeout(armT);delete b.dataset.armed;b.textContent=b.dataset.txt;TEST_ID=uid();document.querySelectorAll('input').forEach(i=>i.value='');document.querySelectorAll('select').forEach(s=>s.selectedIndex=0);calc()};
 </script></body></html>
