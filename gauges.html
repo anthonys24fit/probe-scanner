@@ -311,6 +311,8 @@ body.siopen{overflow:hidden}
 .cl.cshow{list-style:none;padding-left:0}
 .cshowbtn{font:inherit;font-size:15px;text-align:left;width:100%;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;color:var(--ink)}
 .rtoolbar #rptSave{background:#2e9e4f}
+.rar{white-space:nowrap}.rar b,.verd b{white-space:nowrap}
+@media screen{#reportView .rpaper{display:none}#reportView.custview .flagbar,#reportView.custview #rptCoach{display:none}}
 .coachline{font-size:14px;color:#14602e;background:#e3f5e8;margin:0}
 .coachline:empty{display:none}
 .steady{margin:10px 0;border:2px solid #4d5663;border-radius:10px;padding:8px}.steady b{display:block;font-size:16px;margin-bottom:6px}
@@ -915,10 +917,12 @@ function autoT(k){
       const rdb0=num($('rdb').value),own=': use the unit’s own charging chart (or type a range)';
       if(rdb0!==null&&rdb0<68)return{rg:null,why:'return air is '+r1(rdb0)+'°F, below 68°F: too cold in the house to judge the charge by superheat. Warm it up first'+own};
       const C=shChart(oat,R.wb);
+      // owner 2026-12-11 "all hot days": at 85°F outdoor and up, superheat of 12 or under is never called high
+      const floor=!C.out&&!C.x&&oat>=85&&C.t+3<12;
       if(C.out==='oat')return{rg:null,why:'outdoor air '+r1(oat)+'°F is outside the superheat charging chart (55 to 120°F)'+own};
       if(C.out==='wb')return{rg:null,why:'return wet bulb '+r1(R.wb)+'°F is outside the superheat charging chart (50 to 76°F)'+own};
       if(C.x)return{rg:null,lim:C.lim,why:'the superheat charging chart shows X (no target) at or next to outdoor air '+r1(oat)+'°F with return wet bulb '+r1(R.wb)+'°F: do not charge by superheat in these conditions. The chart expects less than about '+C.lim+'°F here'};
-      return{rg:{lo:C.t-3,hi:C.t+3,single:false},src:'auto',why:'AC Service Tech superheat charging chart (company reference): outdoor '+r1(oat)+'°F and return wet bulb '+r1(R.wb)+'°F give '+r1(C.t)+'°F, plus or minus 3. The unit’s own chart governs'};
+      return{rg:{lo:C.t-3,hi:floor?12:C.t+3,single:false},src:'auto',why:'AC Service Tech superheat charging chart (company reference): outdoor '+r1(oat)+'°F and return wet bulb '+r1(R.wb)+'°F give '+r1(C.t)+'°F, plus or minus 3'+(floor?'. Company rule for hot days (85°F and up): up to 12°F is not called high':'')+'. The unit’s own chart governs'};
     }
     return{rg:null,why:'pick the metering device'};
   }
@@ -1393,11 +1397,13 @@ function oddReadings(){
   return o}
 // A fixed metering device whose measured superheat has no target (chart X, outside the chart, cold return, missing inputs): the charge is NOT judged.
 // That is never the same as "the charge is fine": nothing may assume a good charge, and the customer is told it was not checked.
-function chargeUnjudged(){const c=window.__calc||{},m=$('meter').value;if(!(m==='PISTON'||m==='CAP')||c.sh==null||!isFinite(c.sh))return null;
+function noMeter(){const c=window.__calc||{};return !$('meter').value&&c.sh!=null&&isFinite(c.sh)&&!autoT('sh').rg}
+function chargeUnjudged(){const c=window.__calc||{},m=$('meter').value;if(noMeter())return{sh:c.sh,why:'the metering device is not picked on the Job tab'};if(!(m==='PISTON'||m==='CAP')||c.sh==null||!isFinite(c.sh))return null;
   const t=autoT('sh');return t.rg||(t.lim!=null&&c.sh>t.lim)?null:{sh:c.sh,why:t.why}}
 // no target, but above what the chart allows nearby: judged high (the low-refrigerant side), without inventing a target
 function shOver(sh){const t=autoT('sh');return !t.rg&&t.lim!=null&&sh!=null&&isFinite(sh)&&sh>t.lim?t.lim:null}
 const NOCHARGE='We did not check the refrigerant level today.';
+const NOMETER='No grade yet: the refrigerant level has not been judged.';
 // Technician-only checks: shown with the flags and on the technician report. Never on the customer report; no effect on score, grade or recommendations.
 // Silent when the compressor is not pumping. When readings are held as impossible, only the "do not adjust charge" warning stays.
 function techChecks(){
@@ -1761,6 +1767,8 @@ function reportMetrics(f){
   if(m.score.grade&&m.score.score>79&&((f&&f.rows)||[]).some(r=>(r.k==='ctoa'||r.k==='appr')&&r.e&&r.e.level==='red'&&r.e.pos==='high')){m.score.score=79;if(!m.score.capped){m.score.grade='C+';m.score.out=true}}
   // a system that barely cools the air gets no score at all (it could otherwise read 100 out of 100)
   if(barelyCooling())m.score={score:null,grade:null,n:m.score.n,capped:false,nocool:true};
+  // refrigerant readings are in but nobody said what meters it: no grade, the charge cannot be judged
+  else if(noMeter()&&m.score.grade)m.score={score:null,grade:null,n:m.score.n,capped:false,nometer:true};
   return m}
 // air speed through the filter, shown under the filter boxes on the Readings tab
 function updFpm(){const el=$('fpmMsg');if(!el)return;const fs=RM.parseFilter($('fsize').value),cfm=num($('cfm').value),n=Math.max(1,Math.round(num($('fcount').value)||1));
@@ -2356,6 +2364,7 @@ const custFound=(f,c,m)=>diagList(f,c,m).filter(d=>!(d.k==='dtd'&&d.pos==='low'&
 const notSettled=()=>!$('cStable').checked||!$('cDry').checked;
 const verdictFor=top=>top==='caution'&&!notSettled()?['Preliminary results','Some readings look unusual, so please treat them as a preview. We may need to re-check.']:VERDICT[top];
 // the three lines at the top of the customer report and the technician's script, both from the same facts
+function csayx(k,pos){const t=(CSAYX[k]||{})[pos];return t&&k==='appr'&&$('wpCond')&&$('wpCond').checked?t.replace(' (often a dirty coil)',''):t}
 function custFacts(f,c,m,R){
   const row=k=>f.rows.find(y=>y.k===k&&y.e),pos=k=>{const r=row(k);return r?r.e.pos:null};
   f=custView(f,c,m);
@@ -2403,7 +2412,7 @@ function custStory(f,c,m,R){
   return{label:label,why:why,suggest:sug,now:now,say:say}}
 function top3El(s){const g=E('div','rgroup ctop3');[[s.label,s.why],['What we suggest',s.suggest],['What to do now',s.now]].forEach(([k,t])=>{const p=rEl(g,'p','');p.appendChild(E('b','',k+': '));p.appendChild(document.createTextNode(t))});return g}
 function sayYesEl(){const g=E('div','rgroup cyes'),ph=$('coPhone').value.trim();g.appendChild(E('h2','rh2','How to say yes'));
-  g.appendChild(E('p','','Tell your technician'+(ph?', or call '+ph:'')+'.'));g.appendChild(E('p','','Circle one:   ☐ Yes, go ahead      ☐ Not today'));return g}
+  g.appendChild(E('p','','Tell your technician “Yes, go ahead” or “Not today”'+(ph?', or call '+ph:'')+'.'));g.appendChild(E('p','rpaper','Check one:   ☐ Yes, go ahead      ☐ Not today'));g.appendChild(E('p','rpaper','Name: ______________________      Date: ____________'));return g}
 function custRecsEl(R,f,c,m){
   const g=E('div','rgroup crecs');
   if(R.gate){g.appendChild(E('p','rsay',R.items.length?'Today’s readings are a first look: we will check them again. The items below do not depend on them.':'Today’s readings are a first look: we will check again before recommending anything.'));if(!R.items.length)return g}
@@ -2453,7 +2462,7 @@ function buildCustomer(){
   const sc=m.score,sb=rEl(row2,'div','rscore');
   rEl(sb,'div','rgrade '+(sc.grade?'g'+sc.grade[0]:'gn'),sc.grade||'–');
   const st=rEl(sb,'div','rstxt');st.appendChild(E('b','','System Score'+(sc.capped?': '+sc.grade:sc.score!=null?': '+sc.score+' out of 100':'')));
-  st.appendChild(E('div','rsmall',sc.nocool?NOCOOL:sc.grade?(sc.out?OUTCAP:'A is excellent, F needs work.')+' Based on '+sc.n+' of 10 checks we could make today.':'Not enough readings today for a grade ('+sc.n+' of 10 checks; at least 4 are needed).'));
+  st.appendChild(E('div','rsmall',sc.nometer?NOMETER:sc.nocool?NOCOOL:sc.grade?(sc.out?OUTCAP:'A is excellent, F needs work.')+' Based on '+sc.n+' of 10 checks we could make today.':'Not enough readings today for a grade ('+sc.n+' of 10 checks; at least 4 are needed).'));
   if(m.caps.length)st.appendChild(E('div','rsmall rcap',(sc.capped?'Grade held at C for safety: ':'Safety item: ')+plainC(m.caps.join('; '))+'.'));
   const cf=custView(f,c,m),v=verdictFor(cf.top),vb=rEl(row2,'div','rverdict');vb.style.borderColor=FLAGCOLR[cf.top];vb.style.background=cf.top==='black'?'#ececec':cf.top==='red'?'#fde7e7':cf.top==='green'?'#e3f5e8':(cf.top==='na'||cf.top==='partial')?'#eef1f4':'#fff6d6';
   const vi=rEl(vb,'span','rvico',FLAGICO[cf.top]);vi.style.color=FLAGCOLR[cf.top];
@@ -2468,7 +2477,7 @@ function buildCustomer(){
     const vw=rEl(gb,'div','rvc');
     cards.forEach(r=>{const k=r.k,pl=CPLAIN[k];
       const rng=k==='appr'?'Healthy: 3 to 12°F above the outdoor air.':k==='fpm'?'Healthy: up to '+m.fpmBand.hi+' feet per minute.':r.lim!=null?'For today’s weather it should be less than about '+r.lim+'°F.':'Healthy range: '+rangeText(k,r.rg)+'.';
-      const say=((CSAYX[k]||{})[r.e.pos])||custSay(k,r.e.pos,f);
+      const say=csayx(k,r.e.pos)||custSay(k,r.e.pos,f);
       vitalCard(vw,Object.assign({},r,{label:pl[0],unit:r.unit==='in. WC'?'inches of water':r.unit}),plainC(pl[1]+' '+rng),plainC(say))})}
   else p1.appendChild(E('p','','No readings with a healthy range were taken today, so there are no bars.'));
   const D=custFound(cf,c,m),fg=rEl(p1,'div','rgroup cfound');fg.appendChild(E('h2','rh2','What we found'));
@@ -2479,7 +2488,7 @@ function buildCustomer(){
   const barSaid=d=>cards.some(r=>r.k===d.k&&r.e.pos!=='in')&&!/^(May be |Possible restriction|Metering device)/.test(d.txt);
   const seen=[],DD=D.filter(d=>d.lvl!=='caution'&&!barSaid(d)&&!(d.k==='ctoa'&&(d.pos==='low'||(apCard&&apCard.e.pos==='in')))).map(d=>({lvl:d.lvl,t:plainFind(d.txt)})).filter(d=>d.t&&!seen.includes(d.t)&&seen.push(d.t));
   const F=custFacts(f,c,m,RC);
-  if(!DD.length)fg.appendChild(E('p','',F.flagged?(cards.some(r=>r.e.pos!=='in')?'The bars above show what we found.':(RC.items.length?'Some readings need attention. See What We Recommend, or ask your technician.':'Some readings need attention. Ask your technician about them.')):F.missing.length?'We found no problem in what we could check. '+missTxt(F.missing):'We did not find a problem in the readings we took today.'));
+  if(!DD.length)fg.appendChild(E('p','',F.flagged?(cards.some(r=>r.e.pos!=='in')?'The bars above show what we found.':(RC.items.length?'Some readings need attention. See What We Recommend, or ask your technician.':'Some readings need attention. Ask your technician about them.')):!f.rows.length&&!f.bl.length?'Nothing has been checked yet.':F.missing.length?'We found no problem in what we could check. '+missTxt(F.missing):'We did not find a problem in the readings we took today.'));
   DD.slice(0,6).forEach(d=>{const w=rEl(fg,'div','rdrow '+d.lvl);w.appendChild(E('span','rdot'));const t=rEl(w,'div','ft');t.appendChild(E('b','',d.t))});
   if(DD.length>6)fg.appendChild(E('p','rsmall','Your technician can explain '+(DD.length-6)+' more item'+(DD.length-6>1?'s':'')+'.'));
   // ===== customer page 2: what we recommend, work we did, notes
@@ -2509,7 +2518,7 @@ function emptyWhy(){
   const out=[];if(!['pl','ph','ts','tl','td','oat','rdb','sdb','rhv','shv','cfm','tesp','cv','ca','hv','ha'].some(id=>num($(id).value)!==null))return out;
   const f=computeFlags(),c=window.__calc||{},m=reportMetrics(f),R=recommend(f,c,m);
   if(f.odd.length){out.push('The customer report is held back until you recheck: '+f.odd.join(' '));return out}
-  if(m.score.nocool)out.push(NOCOOL);else if(!m.score.grade)out.push('No grade: only '+m.score.n+' of 10 checks could be made (4 are needed). Missing: '+m.items.filter(x=>x.pts===null||x.pts===undefined).slice(0,4).map(x=>x.name.replace(/\s*\([^)]*\)/,'').toLowerCase()).join(', ')+'.');
+  if(m.score.nometer)out.push(NOMETER);else if(m.score.nocool)out.push(NOCOOL);else if(!m.score.grade)out.push('No grade: only '+m.score.n+' of 10 checks could be made (4 are needed). Missing: '+m.items.filter(x=>x.pts===null||x.pts===undefined).slice(0,4).map(x=>x.name.replace(/\s*\([^)]*\)/,'').toLowerCase()).join(', ')+'.');
   const none=!R.items.length&&!R.info.length;
   if(R.gate)out.push('No recommendations: '+(f.unsure.length?f.unsure.join('; '):'the liquid line is colder than the outdoor air')+'.');
   else if(none&&f.top!=='green'){out.push('No recommendations: nothing typed so far points to a service.');if(!$('meter').value)out.push('Pick the metering device (TXV or piston) so superheat and subcooling can be judged.')}
@@ -2537,7 +2546,7 @@ function buildTech(){
   if(f.odd.length)p1.insertBefore(E('div','recheck rgroup','RECHECK: '+f.odd.join(' ')),row2);
   rEl(sb,'div','rgrade '+(sc.grade?'g'+sc.grade[0]:'gn'),sc.grade||'–');
   const st=rEl(sb,'div','rstxt');st.appendChild(E('b','','System Score'+(sc.capped?': '+sc.grade:sc.score!=null?': '+sc.score+' out of 100':'')));
-  st.appendChild(E('div','rsmall',f.odd.length?'No grade until the readings are rechecked.':sc.nocool?NOCOOL:sc.grade?(sc.out?OUTCAP+' ':'')+'Based on '+sc.n+' of 10 checks.':'Not enough readings for a grade ('+sc.n+' of 10 checks; at least 4 are needed).'));
+  st.appendChild(E('div','rsmall',f.odd.length?'No grade until the readings are rechecked.':sc.nometer?NOMETER:sc.nocool?NOCOOL:sc.grade?(sc.out?OUTCAP+' ':'')+'Based on '+sc.n+' of 10 checks.':'Not enough readings for a grade ('+sc.n+' of 10 checks; at least 4 are needed).'));
   if(sc.capped)st.appendChild(E('div','rsmall rcap','Grade held at C because of a safety item: '+m.caps.join('; ')+'.'));
   else if(m.caps.length)st.appendChild(E('div','rsmall rcap','Safety item: '+m.caps.join('; ')+'.'));
   st.appendChild(E('div','rsmall','How this score is worked out: our own 10-check method (full, half or no points per check; unmeasured checks left out), explained on the last page.'));
@@ -2640,11 +2649,11 @@ function buildTech(){
 }
 let pendingMode=null;
 function openCust(){pendingMode='cust';$('reportBtn').click()}
-$('reportBtn').onclick=()=>{rptMode=pendingMode||'tech';pendingMode=null;buildReport();$('reportView').hidden=false;document.body.classList.add('rv');$('reportView').scrollTop=0;stepStrip('Report')};
+$('reportBtn').onclick=()=>{rptMode=pendingMode||'tech';pendingMode=null;buildReport();$('reportView').classList.toggle('custview',rptMode==='cust');$('reportView').hidden=false;document.body.classList.add('rv');$('reportView').scrollTop=0;stepStrip('Report')};
 $('rptClose').onclick=()=>{$('reportView').hidden=true;document.body.classList.remove('rv');const t=TABS.find(x=>!$('t'+x).hidden)||'Home';stepStrip(t)};
 $('rptPrint').onclick=()=>{buildReport();window.print()};
-$('rptCust').onclick=()=>{rptMode='cust';buildReport();$('reportView').scrollTop=0};
-$('rptTech').onclick=()=>{rptMode='tech';buildReport();$('reportView').scrollTop=0};
+$('rptCust').onclick=()=>{rptMode='cust';buildReport();$('reportView').classList.add('custview');$('reportView').scrollTop=0};
+$('rptTech').onclick=()=>{rptMode='tech';buildReport();$('reportView').classList.remove('custview');$('reportView').scrollTop=0};
 function aerialUrl(a){const lat=a.lat,lon=a.lon,W=a.W,hw=(W/2)/Math.cos(lat*Math.PI/180),hh=hw*360/640;
   const mx=lon*111319.49079327357,my=Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))*6378137;
   return 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox='+[mx-hw,my-hh,mx+hw,my+hh].map(x=>x.toFixed(2)).join(',')+'&bboxSR=3857&imageSR=3857&size=640,360&format=jpg&f=image'}
@@ -2784,6 +2793,7 @@ function offerResume(onNew){
   const hrs=Math.max(0,Math.round((Date.now()-j.t)/360000)/10);
   $('resumeTxt').textContent='Job: '+nm+' (last typed '+(hrs<0.1?'just now':hrs+' hours ago')+'). Keep going on it, or start a new job?';
   $('resume').hidden=false;
+  setTimeout(()=>{try{$('resume').scrollIntoView({block:'center'})}catch(e){}},300);
   $('resumeYes').onclick=()=>{$('resume').hidden=true;applySaved(j);showTab('Home')};
   $('resumeNo').onclick=()=>{$('resume').hidden=true;try{localStorage.removeItem('dsc_job')}catch(e){}if(onNew)onNew()}}
 // ---- Housecall Pro: customer, address, job type and call reason come straight from the job (read-only, through the Hub) ----
@@ -3110,7 +3120,7 @@ function coachBody(name,box){
     box.appendChild(mkEl('b','csub','What a good number looks like'));
     cList(box,[
       ['Superheat, TXV system:','about 5 to 15°F, 10 is the usual target. Some makers are tighter (for example 7 to 9°F). If the unit label or manual gives its own range, type it in.'],
-      ['Superheat, fixed orifice or piston:','no single number. The page reads it from the AC Service Tech superheat charging chart (company reference) using the outdoor temperature and the return air wet bulb, plus or minus 3°F. No target when return air is under 68°F, outdoor is outside 55 to 120°F, wet bulb is outside 50 to 76°F, or the chart shows X (do not charge by superheat). The unit’s own charging chart wins.'],
+      ['Superheat, fixed orifice or piston:','no single number. The page reads it from the AC Service Tech superheat charging chart (company reference) using the outdoor temperature and the return air wet bulb, plus or minus 3°F; at 85°F outdoor and up, superheat of 12°F or under is never called high. No target when return air is under 68°F, outdoor is outside 55 to 120°F, wet bulb is outside 50 to 76°F, or the chart shows X (do not charge by superheat). The unit’s own charging chart wins.'],
       ['Subcooling, TXV system:','8 to 14°F, about 10, unless the unit shows its own number (some are 5 to 9°F).'],
       ['Condenser over outdoor air:','the page picks 30, 25, 20 or 15°F from the efficiency band you choose (plus or minus 5°F). Higher efficiency means a smaller number.'],
       ['Temperature split (return minus supply):','about 16 to 22°F is typical (HVAC School), and wetter air gives a smaller split. The page works out your range from the return air readings, so use the range it shows.'],
@@ -3186,7 +3196,7 @@ async function saveOpen(){
   const my=++openSeq;
   $('saveBox').hidden=false;$('saveRows').textContent='';$('saveYes').hidden=true;$('saveNo').hidden=true;
   if(saveDone||(sv().cust&&sv().tech)){saveDone=true;saveSay('This report is already saved to the job. To save a newer one, close the report, change what you need, and open it again.');return}
-  if(!sess){saveSay('Sign in first (button at the top of the page). The page needs to know who you are before it can save to a job.',true);return}
+  if(!sess){saveSay('Sign in first: tap Close, then use the button at the top of the page. The page needs to know who you are before it can save to a job.',true);return}
   if(!curJob||!curJob.jobId){saveSay('Pick a job first: close the report, then tap "Use this job" on the Job tab, or type the job number and tap "Fill it in".',true);return}
   const mm=jobMismatch();
   if(mm){$('saveNo').hidden=false;saveSay(mm,true);return}
