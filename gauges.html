@@ -814,6 +814,8 @@ const num=s=>{const t=String(s).trim().replace(',','.');if(!/^[-+]?(\d+\.?\d*|\.
 const r1=x=>Math.round(x*10)/10;
 // watts and kWh may be typed with a thousands comma (3,300 = 3300); everything else keeps the page's decimal-comma rule
 const numW=s=>{const t=String(s).trim();return /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(t)?num(t.replace(/,/g,'')):num(t)};
+// the airflow box too (1,200 CFM = 1200)
+const numF=id=>(id==='cfm'?numW:num)($(id).value);
 // report metrics (research 07): pure math, also used by the tests
 const RM={
   water:lat=>lat!=null&&lat>0?{lbh:lat/1060,galh:lat/1060/8.34,pd:lat*24/1054}:null,
@@ -970,6 +972,7 @@ function drawCore(){
   word($('wSh'),sh,rsh,3);word($('wSc'),sc,rsc,2);
   $('tgtSrc').textContent=['tsh1','tsh2','tsc1','tsc2'].some(id=>num($(id).value)!==null)?'Targets are the ranges YOU typed on the Job tab (a box left empty is worked out automatically).':'Targets are worked out automatically from the system profile and your readings.';
   if(shOver(sh)!==null){$('wSh').textContent='▲ HIGH';$('wSh').className='word BAD'}
+  {const l=shLow(sh);if(l){$('wSh').textContent='▼ LOW';$('wSh').className='word '+(l.level==='red'?'BAD':'CHECK')+' lo'}}
   let m=[];
   if(sh!==null)m.push('Superheat '+r1(sh)+'°F = suction line '+r1(ts)+' − dew point '+r1(lowSat)+'.');if(sc!==null)m.push('Subcooling '+r1(sc)+'°F = bubble point '+r1(highSat)+' − liquid line '+r1(tl)+'.');
   if(sh===null&&sc===null&&!m.length)m.push('Type the pressures above, then the line temperatures.');$('shmsg').textContent=m.join(' ');
@@ -1028,12 +1031,12 @@ function draw2(){
   const A=atm(),f=A/14.696;
   const rdb=num($('rdb').value),sdb=num($('sdb').value),rv=num($('rhv').value),sv=num($('shv').value);
   const R=psy(rdb,$('rmode').value,rv,A),S=psy(sdb,$('smode').value,sv,A);
-  const cfm=num($('cfm').value),tons=num($('tons').value),tespT=num($('tesp').value),rsT=num($('resp').value),ssT=num($('sesp').value),tesp=tespT!==null?tespT:(rsT!==null&&ssT!==null?RM.tesp(rsT,ssT):null),tmax=num($('tespmax').value);
+  const cfm=numF('cfm'),tons=num($('tons').value),tespT=num($('tesp').value),rsT=num($('resp').value),ssT=num($('sesp').value),tesp=tespT!==null?tespT:(rsT!==null&&ssT!==null?RM.tesp(rsT,ssT):null),tmax=num($('tespmax').value);
   updFpm();
   half($('dRdb'),rdb,40,100,[]);half($('dSdb'),sdb,30,90,[]);half($('dRrh'),R?R.rh:null,0,100,[],'%');half($('dSrh'),S?S.rh:null,0,100,[],'%');
   const M=[];
   const raw=[['rdb','Return dry bulb'],['sdb','Supply dry bulb'],['rhv','Return humidity'],['shv','Supply humidity'],['cfm','Airflow'],['tons','Nominal tons'],['tesp','Total external static'],['tespmax','Max static'],['tsp1','Split target from'],['tsp2','Split target to'],['tpt1','CFM per ton from'],['tpt2','CFM per ton to']];
-  raw.forEach(([id,nm])=>{const r=$(id).value.trim();if(r!==''&&num(r)===null)M.push(nm+' is not a number.')});
+  raw.forEach(([id,nm])=>{const r=$(id).value.trim();if(r!==''&&numF(id)===null)M.push(nm+' is not a number.')});
   if(rdb!==null&&rv!==null&&!R)M.push('Check the return air numbers: humidity must be 1 to 100 (percent), wet bulb cannot be higher than dry bulb, and dry bulb must be between -4 and 140°F.');
   if(sdb!==null&&sv!==null&&!S)M.push('Check the supply air numbers: humidity must be 1 to 100 (percent), wet bulb cannot be higher than dry bulb, and dry bulb must be between -4 and 140°F.');
   if(cfm!==null&&cfm<=0)M.push('Airflow must be more than 0.');
@@ -1361,7 +1364,7 @@ function cls3(val,r,m){
   const low=val<r.lo,d=low?r.lo-val:val-r.hi;return{pos:low?'low':'high',level:d<=m?'yellow':'red'}}
 // approach, coil temperature difference and filter air speed, worked out the same way for the flags and the report
 function xVals(){
-  const c=window.__calc||{},T=id=>num($(id).value),o={};const ok=v=>v!==null&&v!==undefined&&isFinite(v);
+  const c=window.__calc||{},T=numF,o={};const ok=v=>v!==null&&v!==undefined&&isFinite(v);
   const oat=T('oat'),tl=T('tl'),rdb=T('rdb'),cfm=T('cfm');
   if(ok(tl)&&ok(oat)&&tl>=-60&&tl<=500&&oat>=-60&&oat<=160)o.appr=RM.approach(tl,oat);
   if(ok(rdb)&&ok(c.lowSat)&&rdb>=-4&&rdb<=140)o.dtd=RM.dtd(rdb,c.lowSat);
@@ -1373,7 +1376,7 @@ function xVals(){
 function lowPress(){const l=num($('pl').value),h=num($('ph').value),A=atm();return l!==null&&h!==null&&l<=h+2&&l+A>0&&(h+A)/(l+A)<1.6}
 function notPumping(){const r=num($('rdb').value),s=num($('sdb').value);return lowPress()&&!(r!==null&&s!==null&&r-s>=10)}
 function oddReadings(){
-  const c=window.__calc||{},T=id=>{const e=$(id);return e?num(e.value):null},o=[];
+  const c=window.__calc||{},T=id=>$(id)?numF(id):null,o=[];
   const pl=T('pl'),ph=T('ph'),rdb=T('rdb'),sdb=T('sdb'),ts=T('ts'),tl=T('tl'),td=T('td'),oat=T('oat');
   const cfm=T('cfm'),tesp=c.tesp,cpt=c.cpt;
   // equal pressures (compressor off) and supply air about the same as return air are real faults and are reported, not held
@@ -1400,6 +1403,10 @@ function oddReadings(){
 function noMeter(){const c=window.__calc||{};return !$('meter').value&&c.sh!=null&&isFinite(c.sh)&&!autoT('sh').rg}
 function chargeUnjudged(){const c=window.__calc||{},m=$('meter').value;if(noMeter())return{sh:c.sh,why:'the metering device is not picked on the Job tab'};if(!(m==='PISTON'||m==='CAP')||c.sh==null||!isFinite(c.sh))return null;
   const t=autoT('sh');return t.rg||(t.lim!=null&&c.sh>t.lim)?null:{sh:c.sh,why:t.why}}
+// very low superheat can send liquid back to the compressor: flagged with or without a chart target. Under 2°F is red; with no target,
+// under 5°F (the page's own TXV low end) is yellow. A warning only: with no
+// target the charge stays not judged. floor is null when the target's own low end is the better number to show.
+function shLow(sh){if(sh==null||!isFinite(sh))return null;const v=Math.round(sh*1000)/1000,rg=autoT('sh').rg;return v<(rg?2:5)?{floor:!rg?5:rg.lo<2?2:null,level:v<2?'red':'yellow'}:null}
 // no target, but above what the chart allows nearby: judged high (the low-refrigerant side), without inventing a target
 function shOver(sh){const t=autoT('sh');return !t.rg&&t.lim!=null&&sh!=null&&isFinite(sh)&&sh>t.lim?t.lim:null}
 const NOCHARGE='We did not check the refrigerant level today.';
@@ -1426,8 +1433,8 @@ function computeFlags(){
   const c=window.__calc||{},R=rangeOf(),rows=[];
   const defs=[['sh','Superheat','°F',c.sh,R.sh,3,1],['sc','Subcooling','°F',c.sc,R.sc,2,1],['split','Temperature split','°F',c.split,R.split,2,1],['cpt','Airflow per ton','CFM per ton',c.cpt,R.cpt,25,0],['tesp','Total static pressure','in. WC',c.tesp,R.tesp,0.1,2],['ctoa','Condenser temperature over outdoor air','°F',c.ctoa,R.ctoa,3,1],['cA','Condenser amps','% of rated',c.cAp,{lo:-1,hi:100},10,0],['hA','Air handler amps','% of rated',c.hAp,{lo:-1,hi:100},10,0],['cV','Condenser volts','% of rated',c.cVp,{lo:90,hi:110},0,0],['hV','Air handler volts','% of rated',c.hVp,{lo:90,hi:110},0,0],['cr','Compression ratio',': 1',(c.lowSat!=null&&c.lowSat>=-20)?c.cr:null,{lo:0,hi:4},6,1],['evap','Evaporator coil temperature (saturation)','°F',c.lowSat,{lo:32,hi:100},0,1]].filter(d=>!/^(cA|hA|cV|hV)$/.test(d[0])||$('useElec').checked);
   {const x=xVals();if(x.appr!=null&&x.appr>=0)defs.push(['appr','Condenser approach','\u00B0F',x.appr,{lo:3,hi:12},3,1]);if(x.dtd!=null)defs.push(['dtd','Coil temperature difference (DTD)','\u00B0F',x.dtd,{lo:30,hi:40},5,1]);if(x.fpm!=null)defs.push(['fpm','Air speed through the filter','ft/min',x.fpm,{lo:-1,hi:x.fband.hi},x.fband.y-x.fband.hi,0])}
-  defs.forEach(([k,label,unit,val,rg,m,dg])=>{if(val===null||val===undefined||!isFinite(val))return;const over=k==='sh'&&!rg?shOver(val):null;
-    rows.push({k:k,label:label,unit:unit,val:val,dg:dg,rg:rg,lim:over,e:over!==null?{pos:'high',level:val-over<=3?'yellow':'red'}:cls3(val,rg,m),why:rg?'':(autoT(k).why||'')})});
+  defs.forEach(([k,label,unit,val,rg,m,dg])=>{if(val===null||val===undefined||!isFinite(val))return;const over=k==='sh'&&!rg?shOver(val):null,low=k==='sh'?shLow(val):null;
+    rows.push({k:k,label:label,unit:unit,val:val,dg:dg,rg:rg,lim:over,floor:low?low.floor:null,e:over!==null?{pos:'high',level:val-over<=3?'yellow':'red'}:low?{pos:'low',level:low.level}:cls3(val,rg,m),why:rg?'':(autoT(k).why||'')})});
   const lim=id=>{const v=num($(id).value);return v!==null&&v>0?v:null};
   const td=num($('td').value),ts=num($('ts').value),bl=[];
   const dlv=lim('blkDL')!==null?lim('blkDL'):225,dlTxt=lim('blkDL')!==null?'your black limit of ':'the automatic limit of ';
@@ -1503,7 +1510,7 @@ function openDetail(key){
     const rt=rangeText(key,tg[0]);
     if(rt&&(val===null||val===undefined||!isFinite(val))&&['cA','hA','cV','hV'].indexOf(key)>=0)b.appendChild(E('p','mut','Type the nameplate rating on the Job tab (Nameplate) to compare this reading.'));
     else if(rt){b.appendChild(E('p','mut','Your target: '+rt));const e=cls3(val,tg[0],tg[1]);if(e)b.appendChild(verdictEl(e.pos))}
-    else if(['sh','sc','split','cpt','tesp','ctoa'].indexOf(key)>=0){b.appendChild(E('p','mut','No target yet: '+(autoT(key).why||'add the missing profile information on the Job tab')+'.'));if(key==='sh'&&shOver(val)!==null)b.appendChild(verdictEl('high'))}
+    else if(['sh','sc','split','cpt','tesp','ctoa'].indexOf(key)>=0){b.appendChild(E('p','mut','No target yet: '+(autoT(key).why||'add the missing profile information on the Job tab')+'.'));if(key==='sh'&&shOver(val)!==null)b.appendChild(verdictEl('high'));if(key==='sh'&&shLow(val))b.appendChild(verdictEl('low'))}
     b.appendChild(E('h3','','What it is'));b.appendChild(E('p','',d.what));
     if(d.low){b.appendChild(E('h3','','If it is too low'));b.appendChild(E('p','',d.low))}
     if(d.high){b.appendChild(E('h3','','If it is too high'));b.appendChild(E('p','',d.high))}
@@ -1526,7 +1533,7 @@ function frowEl(r){
   const pos=r.e?r.e.pos:'na',lv=r.e?r.e.level:'na';w.appendChild(E('span','arr '+(pos==='in'?'ok':lv==='red'?'high':lv==='yellow'?'cau':'na'),pos==='in'?'✓':pos==='low'?'▼':pos==='high'?'▲':'–'));
   const t=E('div','ft');t.appendChild(E('b','',r.label+': '+fmt(r.val,r.dg)+' '+r.unit));
   const rt=rangeText(r.k,r.rg);
-  t.appendChild(E('div','mut',r.lim!=null?'Too high: '+r.why+'.':!r.e?'No target yet: '+(r.why||'add the missing profile information on the Job tab')+'.':pos==='in'?'Just right (target '+rt+').':(pos==='low'?'Too low':'Too high')+'. Your target is '+rt+'.'));
+  t.appendChild(E('div','mut',r.floor!=null?'Too low: superheat should be at least about '+r.floor+'°F.':r.lim!=null?'Too high: '+r.why+'.':!r.e?'No target yet: '+(r.why||'add the missing profile information on the Job tab')+'.':pos==='in'?'Just right (target '+rt+').':(pos==='low'?'Too low':'Too high')+'. Your target is '+rt+'.'));
   const d=DET[DETALIAS[r.k]||r.k];const cause=d&&r.e&&r.e.pos!=='in'?d[r.e.pos]:null;
   if(cause){const dt=E('details');dt.appendChild(E('summary','','Possible causes'));dt.appendChild(E('p','mut',cause));t.appendChild(dt)}
   w.appendChild(t);return w}
@@ -1620,7 +1627,7 @@ function gaugeCells(c){
     const rg=autoT(k).rg,sv=svgEl('0 0 110 72');sv.setAttribute('role','img');sv.setAttribute('aria-label',nm+' '+r1(val)+' degrees F');half(sv,val,mn,mx,zonesFor(rg,m,mn,mx));
     if(k==='sc'&&rg===null&&/not used/.test(autoT('sc').why||''))return;
     const d=E('div','rgcell');d.appendChild(sv);d.appendChild(E('div','rgnm',nm));
-    const w=E('span','word');word(w,val,rg,m);const over=k==='sh'?shOver(val):null;if(!rg){w.textContent=over!==null?'▲ HIGH':'NO TARGET SET';if(over!==null)w.className='word BAD'}d.appendChild(w);
+    const w=E('span','word');word(w,val,rg,m);const over=k==='sh'?shOver(val):null;if(!rg){w.textContent=over!==null?'▲ HIGH':'NO TARGET SET';if(over!==null)w.className='word BAD'}const lw=k==='sh'?shLow(val):null;if(lw){w.textContent='▼ LOW';w.className='word '+(lw.level==='red'?'BAD':'CHECK')+' lo'}d.appendChild(w);
     d.appendChild(E('div','rgsub',rg?'Target '+rangeText(k,rg)+'.':over!==null?'No target here; the chart expects less than about '+over+'°F.':(autoT(k).why?'No target yet.':'')));cells.push(d)});
   return cells}
 function bumpSvgText(svg,mul,min){svg.querySelectorAll('text').forEach(t=>{const fs=parseFloat(t.getAttribute('font-size'))||10;if(fs<20)t.setAttribute('font-size',String(Math.round(Math.max(fs*mul,min)*10)/10))})}
@@ -1640,7 +1647,7 @@ function reportGauges(page,f,c){
   const g=rEl(box,'div','rgauges');cells.forEach(x=>g.appendChild(x))}
 // ---- report: every typed reading and every worked-out result, with units ----
 function readingGroups(f,c){
-  const T=id=>(['cw','hw','twt'].includes(id)?numW($(id).value):num($(id).value)),R=c.R||null,S=c.S||null,rm=$('rmode').value,sm=$('smode').value;
+  const T=id=>(['cw','hw','twt','cfm'].includes(id)?numW($(id).value):num($(id).value)),R=c.R||null,S=c.S||null,rm=$('rmode').value,sm=$('smode').value;
   const fl=k=>f.rows.find(r=>r.k===k&&r.e)||null;
   const it=(label,mean,val,unit,dg,kind,flag,sub)=>({label:label,mean:mean,val:val,unit:unit,dg:dg,kind:kind,flag:flag||null,sub:sub||''});
   const A=atm();
@@ -1728,7 +1735,7 @@ function barelyCooling(){const v=(window.__calc||{}).split;return v!=null&&isFin
 const NOCOOL='No score today: the air is barely being cooled, so a score would not mean much.';
 function reportMetrics(f){
   const c=window.__calc||{},A=atm(),m={};
-  const T=id=>num($(id).value);
+  const T=numF;
   const oat=T('oat'),tl=T('tl'),td=T('td'),rdb=T('rdb'),cfm=T('cfm'),tons=T('tons'),dc=num($('dcfm').value)||null;
   const ok=v=>v!==null&&v!==undefined&&isFinite(v);
   {const x=xVals();if(x.appr!=null)m.appr=x.appr;if(x.dtd!=null)m.dtd=x.dtd;if(x.filter)m.filter=x.filter;if(x.fpm!=null){m.fpm=x.fpm;m.fpmBand=x.fband}}
@@ -1771,7 +1778,7 @@ function reportMetrics(f){
   else if(noMeter()&&m.score.grade)m.score={score:null,grade:null,n:m.score.n,capped:false,nometer:true};
   return m}
 // air speed through the filter, shown under the filter boxes on the Readings tab
-function updFpm(){const el=$('fpmMsg');if(!el)return;const fs=RM.parseFilter($('fsize').value),cfm=num($('cfm').value),n=Math.max(1,Math.round(num($('fcount').value)||1));
+function updFpm(){const el=$('fpmMsg');if(!el)return;const fs=RM.parseFilter($('fsize').value),cfm=numF('cfm'),n=Math.max(1,Math.round(num($('fcount').value)||1));
   if($('fsize').value.trim()&&!fs){el.textContent='Type the size like 20x20x1 (width x height x depth, inches).';return}
   if(!fs||cfm===null||cfm<=0){el.textContent='The page works out the air speed through the filter (feet per minute) from the airflow and the filter size.';return}
   const v=RM.fpm(cfm,fs,n),b=RM.fpmBand(fs.d);
@@ -1921,7 +1928,7 @@ function diagList(f,c,m){
   return D}
 // ---- the system diagram (our own drawing): every reading at its spot on the refrigerant loop ----
 function diagramEl(f,c,m,D){
-  const T=id=>num($(id).value),A=atm(),fx=(v,d)=>v==null||!isFinite(v)?'—':fmt(v,d);
+  const T=numF,A=atm(),fx=(v,d)=>v==null||!isFinite(v)?'—':fmt(v,d);
   const pl=T('pl'),ph=T('ph'),ts=T('ts'),tl=T('tl'),td=T('td'),oat=T('oat'),rdb=T('rdb'),sdb=T('sdb'),cfm=T('cfm');
   const okP=v=>v!==null&&v+A>0,R=c.R,S=c.S;
   const okT=v=>v!==null&&v>=-60&&v<=500?v:null;
@@ -2025,6 +2032,7 @@ function recommend(f,c,m){
     note('Not pumping: check the compressor, contactor, capacitor and valves.');
     if(Math.abs(num($('ph').value)-num($('pl').value))<=10)note('Flat standing pressures: if the compressor was running, or the pressures are very low, check for a leak / empty system.');
     capRecs(R);return R}
+  if(!f.odd.length&&(row('sh')||{}).floor!=null&&row('sh').e.level==='red')note('Superheat reads '+f1(row('sh').val)+'°F: liquid refrigerant may be reaching the compressor. Do not add refrigerant; check airflow and the metering device, then re-check.');
   const unj=chargeUnjudged();
   if(unj)note('Charge NOT judged: '+unj.why.replace(/\.+$/,'')+'. Superheat reads '+f1(unj.sh)+'°F. Use the unit’s chart or weigh in the charge.');
   const topOff=ck('wpRef')&&!ck('wpLeak'),TOPN='Refrigerant was added today: a leak search should be offered once the system is steady.';
@@ -2402,13 +2410,20 @@ function custStory(f,c,m,R){
     else if(F.flagged)why=(base?base+', but some':'Some')+' readings need attention.';
     else if(sp==='in'&&!F.missing.length&&f.top==='green')why='Your system is cooling well.';
     else why=[base?base+'.':unj?'':'We cannot say yet.',some].filter(Boolean).join(' ')}
-  if(unj)why=[why,NOCHARGE].filter(Boolean).join(' ');
+  // red readings that can damage equipment; held reports (odd, first look, not pumping) already ask to check again
+  const harm=f.odd.length||f.caution||np?[]:[...new Set(f.rows.filter(r=>r.e&&r.e.level==='red'&&(r.k==='sh'?r.e.pos==='low':/^(cA|hA|cr)$/.test(r.k)&&r.e.pos==='high')).map(r=>custSay(r.k,r.e.pos,f)))];
   const its=custOrder(R.items.filter(x=>x.grp!=='more')),names=its.map(x=>plainC(custName(x,R)));
   const list=names.slice(0,2).join('; ')+(names.length>2?' (and '+(names.length-2)+' more below)':'')+'.';
-  const sug=R.gate?'We will check the readings again before suggesting anything from them.'+(names.length?' Already clear today: '+list:''):names.length?list:F.healthy?'Nothing extra today.':unj?'The refrigerant level still has to be checked. Ask your technician what comes next.':F.flagged?'Nothing to buy from today’s readings. Ask your technician what comes next.':(miss||'We could not check everything.')+' Ask your technician what comes next.';
+  // a freeze or urgent cause with repairs listed already leads with a warning: left as it is (a second sentence pushes the printed page over)
+  const lead=harm.length&&(!names.length||!(freeze||f.bl.length));
+  if(lead){label='What needs attention';why=harm.concat(cause||[]).join(' ')}
+  if(unj)why=[why,NOCHARGE].filter(Boolean).join(' ');
+  let sug=R.gate?'We will check the readings again before suggesting anything from them.'+(names.length?' Already clear today: '+list:''):names.length?list:F.healthy?'Nothing extra today.':unj?'The refrigerant level still has to be checked. Ask your technician what comes next.':F.flagged?'Nothing to buy from today’s readings. Ask your technician what comes next.':(miss||'We could not check everything.')+' Ask your technician what comes next.';
   const ph=$('coPhone').value.trim(),call=ph?'call '+ph:'call us';
-  const now=names.length?'Tell your technician “Yes” or “Not today”, or '+call+'.':R.gate?'Nothing to approve yet. Questions? Ask your technician or '+call+'.':unj?'Ask your technician about checking the refrigerant level, or '+call+'.':'Nothing to approve. If it still feels warm, '+call+'.';
-  const say=R.gate?'I need to check a few readings again before I suggest anything from them.'+(unj?' I have not checked the refrigerant level today.':'')+(names.length?' One thing is already clear: '+names[0]+'.':'')+' Is it all right if I take a few more minutes?':why+' '+(names.length?'I suggest: '+names[0]+(names.length>1?', plus '+(names.length-1)+' more on your report':'')+'. Would you like us to take care of it?':unj?'The refrigerant level still has to be checked. Do you have any questions for me?':'There is nothing extra to buy today. Do you have any questions for me?');
+  let now=names.length?'Tell your technician “Yes” or “Not today”, or '+call+'.':R.gate?'Nothing to approve yet. Questions? Ask your technician or '+call+'.':unj?'Ask your technician about checking the refrigerant level, or '+call+'.':'Nothing to approve. If it still feels warm, '+call+'.';
+  let say=R.gate?'I need to check a few readings again before I suggest anything from them.'+(unj?' I have not checked the refrigerant level today.':'')+(names.length?' One thing is already clear: '+names[0]+'.':'')+' Is it all right if I take a few more minutes?':why+' '+(names.length?'I suggest: '+names[0]+(names.length>1?', plus '+(names.length-1)+' more on your report':'')+'. Would you like us to take care of it?':unj?'The refrigerant level still has to be checked. Do you have any questions for me?':'There is nothing extra to buy today. Do you have any questions for me?');
+  // with repair items listed, those are the next step; with none, offer the re-check
+  if(harm.length&&!names.length){sug='We suggest checking that reading again.';now='Ask your technician to check that reading again, or '+call+'.';say=why+' I would like to check that reading again. Do you have any questions for me?'}
   return{label:label,why:why,suggest:sug,now:now,say:say}}
 function top3El(s){const g=E('div','rgroup ctop3');[[s.label,s.why],['What we suggest',s.suggest],['What to do now',s.now]].forEach(([k,t])=>{const p=rEl(g,'p','');p.appendChild(E('b','',k+': '));p.appendChild(document.createTextNode(t))});return g}
 function sayYesEl(){const g=E('div','rgroup cyes'),ph=$('coPhone').value.trim();g.appendChild(E('h2','rh2','How to say yes'));
@@ -2476,7 +2491,7 @@ function buildCustomer(){
     gb.appendChild(E('p','rsmall','Green is the healthy range for your system. Yellow, then red, means too high. Light blue, then royal blue, means too low. The marker shows where your system measured today. Refrigerant is the fluid that carries heat out of your home.'));
     const vw=rEl(gb,'div','rvc');
     cards.forEach(r=>{const k=r.k,pl=CPLAIN[k];
-      const rng=k==='appr'?'Healthy: 3 to 12°F above the outdoor air.':k==='fpm'?'Healthy: up to '+m.fpmBand.hi+' feet per minute.':r.lim!=null?'For today’s weather it should be less than about '+r.lim+'°F.':'Healthy range: '+rangeText(k,r.rg)+'.';
+      const rng=k==='appr'?'Healthy: 3 to 12°F above the outdoor air.':k==='fpm'?'Healthy: up to '+m.fpmBand.hi+' feet per minute.':r.floor!=null?'It should be at least about '+r.floor+'°F.':r.lim!=null?'For today’s weather it should be less than about '+r.lim+'°F.':'Healthy range: '+rangeText(k,r.rg)+'.';
       const say=csayx(k,r.e.pos)||custSay(k,r.e.pos,f);
       vitalCard(vw,Object.assign({},r,{label:pl[0],unit:r.unit==='in. WC'?'inches of water':r.unit}),plainC(pl[1]+' '+rng),plainC(say))})}
   else p1.appendChild(E('p','','No readings with a healthy range were taken today, so there are no bars.'));
@@ -2555,7 +2570,7 @@ function buildTech(){
   const vt=rEl(vb,'div','rvtxt');vt.appendChild(E('b','',v[0]));vt.appendChild(E('div','',v[1]));
   p1.appendChild(E('p','rsmall','Each bar shows the target range (green) used for your system. The marker shows where your system measured; the arrows show too low, too high, or just right.'));
   const rowOf=k=>f.rows.find(r=>r.k===k&&r.e);
-  const rt=r=>r.lim!=null?'No target range here: the chart expects less than about '+r.lim+'°F.':(/^(cA|hA|cV|hV)$/.test(r.k)?'Limit we used: '+rangeText(r.k,r.rg):'Target range used: '+rangeText(r.k,r.rg))+'.';
+  const rt=r=>r.floor!=null?'Superheat should be at least about '+r.floor+'°F.':r.lim!=null?'No target range here: the chart expects less than about '+r.lim+'°F.':(/^(cA|hA|cV|hV)$/.test(r.k)?'Limit we used: '+rangeText(r.k,r.rg):'Target range used: '+rangeText(r.k,r.rg))+'.';
   const pseudo={};
   if(m.appr!=null&&m.appr>=0){const rg={lo:3,hi:12};pseudo.appr={k:'appr',label:'Condenser approach',unit:'°F',val:m.appr,dg:1,rg:rg,e:cls3(m.appr,rg,3)}}
   if(m.fpm!=null){const rg={lo:-1,hi:m.fpmBand.hi};pseudo.fpm={k:'fpm',mg:m.fpmBand.y-m.fpmBand.hi,label:'Air speed through the filter',unit:'ft/min',val:m.fpm,dg:0,rg:rg,e:cls3(m.fpm,rg,m.fpmBand.y-m.fpmBand.hi)}}
